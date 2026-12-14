@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
 <title>Bay Isles Residence — 360° Tour</title>
 <style>
   :root { --sh: 0px; --pad: 14px; --glass: rgba(14,14,14,.58); --line: rgba(255,255,255,.14); }
@@ -44,10 +45,21 @@
   #floors button:disabled { opacity: .25; cursor: default; }
   #floors svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 1.8; }
   #flab { font-size: 11px; letter-spacing: .1em; opacity: .9; padding: 2px 0; font-variant-numeric: tabular-nums; }
-  #hint { position: fixed; left: 50%; bottom: calc(var(--sh) + 16px); transform: translateX(-50%); font-size: 11px; letter-spacing: .14em;
+  #hint { position: fixed; left: 50%; bottom: calc(var(--sh) + 78px); transform: translateX(-50%); font-size: 11px; letter-spacing: .14em;
     text-transform: uppercase; padding: 8px 14px; border-radius: 999px; pointer-events: none; transition: opacity .8s; z-index: 9; white-space: nowrap; }
   #hint.gone { opacity: 0; }
 
+  #signs { position: fixed; inset: 0; pointer-events: none; z-index: 8; transition: opacity .25s; overflow: hidden; } #signs.off { opacity: 0; } #signs.off .sign { pointer-events: none; }
+  .sign { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; white-space: nowrap; font-size: 13px; letter-spacing: .01em; opacity: 0; pointer-events: none; transition: opacity .2s, background .15s; background: rgba(14,14,14,.74); border: 1px solid rgba(255,255,255,.4); }
+  .sign.on { opacity: 1; pointer-events: auto; } .sign:hover { background: #fff; color: #111; border-color: #fff; }
+  .sign::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: var(--h, 0px); background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.35)); box-shadow: 0 0 3px rgba(0,0,0,.6); pointer-events: none; }
+  .sign.up, .sign.dn { background: #fff; color: #111; font-weight: 600; font-size: 13.5px; padding: 9px 16px 9px 12px; border-color: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.35); } .sign.up:hover, .sign.dn:hover { background: #111; color: #fff; }
+  .sign.el::before { content: '\2039'; font-size: 20px; line-height: 12px; margin: -3px 0 0 -2px; } .sign.er::before { content: '\203A'; order: 9; font-size: 20px; line-height: 12px; margin: -3px -4px 0 0; }
+  .sign svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .sign.dn svg { transform: rotate(180deg); } .sign.up svg { animation: nudge 1.4s ease-in-out infinite; } .sign.dn svg { animation: nudgeD 1.4s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateY(-3px); } } @keyframes nudgeD { 0%, 100% { transform: rotate(180deg); } 50% { transform: translateY(3px) rotate(180deg); } }
+  #tip { position: fixed; left: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; z-index: 8; } #tip.on { opacity: 1; } #tip svg { width: 14px; height: 14px; fill: #fff; }
+  #pad { position: fixed; left: 50%; bottom: calc(var(--sh) + 14px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; z-index: 10; } #pad button { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; } #pad svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  #pad #pgo { width: auto; height: 48px; border-radius: 999px; padding: 0 22px 0 18px; display: flex; gap: 9px; background: #fff; color: #111; font-weight: 600; font-size: 14px; box-shadow: 0 2px 14px rgba(0,0,0,.35); transition: opacity .2s, transform .1s; } #pgo:active { transform: scale(.96); } #pgo.no { opacity: .45; } #pad .glass:hover { background: rgba(255,255,255,.9); color: #111; }
   #dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding-bottom: env(safe-area-inset-bottom);
     background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,.35) 70%, rgba(0,0,0,0)); transition: transform .35s ease; }
   #dock.closed { transform: translateY(calc(100% - 34px - env(safe-area-inset-bottom))); }
@@ -71,7 +83,7 @@
 
   @media (pointer: coarse), (max-width: 820px) {
     :root { --pad: 12px; }
-    .th { width: 88px; height: 56px; border-radius: 5px; }
+    .th { width: 88px; height: 56px; border-radius: 5px; } #hint { letter-spacing: .03em; text-transform: none; font-size: 12.5px; padding: 8px 12px; }
     .th span { font-size: 8.5px; }
     #map { width: 150px; height: 150px; }
   }
@@ -97,6 +109,8 @@
   <span id="flab">1F</span>
   <button id="fdn" title="Downstairs"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
 </div>
+<div id="signs"></div><div id="tip" class="glass"></div>
+<div id="pad"><button id="pl" class="glass" title="Turn left"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="pgo" title="Walk forward"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg><span>Walk</span></button><button id="pr" class="glass" title="Turn right"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
 <div id="hint" class="glass"></div>
 <div id="dock">
   <div id="dbar"><span id="count"></span><span id="sgroup"></span>
@@ -112,14 +126,15 @@ if (location.protocol === 'file:') { fail('Open the tour from the website or Ope
 const gl = canvas.getContext('webgl2', { antialias: true });
 if (!gl) { fail('This browser does not support WebGL2'); throw 0; }
 // завантаження з відсотками: читаємо потік і рахуємо байти
+let netN = 0, netT = 0;
 async function fetchProg(url, est, onp, signal) {
   const r = await fetch(url, signal ? { signal } : undefined); if (!r.ok) throw new Error(url + ' ' + r.status);
   const len = +r.headers.get('content-length'), enc = r.headers.get('content-encoding');
   const total = len && !enc ? len : est;
   if (!r.body || !r.body.getReader) { const b = await r.blob(); onp(total, total); return b; }
-  const rd = r.body.getReader(), parts = []; let got = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onp(Math.min(got, total), total); }
-  onp(total, total); return new Blob(parts);
+  const rd = r.body.getReader(), parts = []; let got = 0; if (!netN++) netT = performance.now();
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; NET.b += value.length; onp(Math.min(got, total), total); }
+  if (!--netN) NET.t += performance.now() - netT; if (NET.b > 4e7) { NET.b /= 2; NET.t /= 2; } onp(total, total); return new Blob(parts);
 }
 let showFor = null;                 // точка, прогрес якої показуємо
 function progress(n, f) {
@@ -133,7 +148,7 @@ function progress(n, f) {
 const MOBILE = !/[?&]pc/.test(location.search) && (matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600);
 let TOUR, DW, DH, NAMES, ORDER, GW, GH;     // DW×DH — карта глибини; GW×GH — сітка (на телефоні вдвічі рідша)
 const cache = new Map();           // назва → {pos, tex, ready}
-const MAXCACHE = MOBILE ? 6 : 14;
+const MAXCACHE = MOBILE ? 8 : 16;
 const BASE = new URLSearchParams(location.search).get('base') || '';
 let opening = null;               // точка, яку саме відкриваємо — її не викидати з кешу
 let cur = null, from = null, cam = [0,0,0];
@@ -148,6 +163,8 @@ function prog(vs, fs) {
   const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
   return { p, u };
 }
+const SOFT = +(new URLSearchParams(location.search).get('soft') || 0);
+const STRETCH = !/[?&]clean/.test(location.search);       // ?clean — політ без розтягування (два види зводяться за глибиною)
 const COMMON = `
 const float PI = 3.14159265358979;
 // напрямок → координати панорами; похідні рахуються без стрибка на шві 180°
@@ -163,11 +180,13 @@ const PX = prog(`out vec2 q; void main(){ q = vec2(gl_VertexID == 1 ? 3.0 : -1.0
 void main(){ o = vec4(pano(tex, uvOf(normalize(F + R*q.x + U*q.y), yaw)), alpha); }`);
 // у русі: об'ємна сітка з виміряної глибини; колір кожної точки поверхні береться з ОБОХ панорам, які її бачать
 const PM = prog(`
-uniform usampler2D dS; uniform vec3 C, cam; uniform float yaw, bias, K; uniform mat4 mvp; uniform ivec4 G; uniform int DHt;
+uniform usampler2D dS; uniform vec3 C, cam; uniform float yaw, bias, K; uniform mat4 mvp; uniform ivec4 G; uniform int DHt, soft;
 out vec3 wp; out vec2 g; const float PI = 3.14159265358979;
 void main(){
   int i = gl_VertexID % G.x, j = gl_VertexID / G.x, tj = min(j*G.z, DHt - 1), ti = (i*G.z) % G.w;
-  float r = 1.0 / (max(float(texelFetch(dS, ivec2(ti, tj), 0).r), 1.0) * K);
+  float v = float(texelFetch(dS, ivec2(ti, tj), 0).r);
+  if (soft > 0) { v *= 2.0; float w = 2.0; for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) { if (a == 0 && b == 0) continue; v += float(texelFetch(dS, ivec2((ti + a*soft + G.w) % G.w, clamp(tj + b*soft, 0, DHt - 1)), 0).r); w += 1.0; } v /= w; }
+  float r = 1.0 / (max(v, 1.0) * K);
   float lon = (float(i*G.z) + 0.5) / float(G.w) * 2.0*PI - PI - yaw, lat = PI*0.5 - (float(tj) + 0.5) / float(DHt) * PI;
   if (j == 0) lat = PI*0.5; if (j == G.y - 1) lat = -PI*0.5;
   wp = C + vec3(cos(lat)*sin(lon), sin(lat), -cos(lat)*cos(lon)) * r; g = vec2(i, j);
@@ -192,11 +211,11 @@ float vis(usampler2D d, vec2 uv, float r, float tn){ vec2 x = vec2(uv.x*float(G.
   float tol = 0.02 + 0.012*r + min(2.2*r*PI/float(DHt)*tn, 0.4*r);
   return min(min(pcf(d, x + vec2(-.9,-.9), r, tol), pcf(d, x + vec2(.9,-.9), r, tol)), min(pcf(d, x + vec2(-.9,.9), r, tol), pcf(d, x + vec2(.9,.9), r, tol))); }
 void main(){
+  if (mode == 0) { o = vec4(pano(tS, uvOf(normalize(wp - CS), yS)), alpha); return; }        // натягнута сітка зі своєю панорамою
   vec3 nn = cross(dFdx(wp), dFdy(wp)); nn /= max(length(nn), 1e-9);
   vec3 a = wp - CA, b = wp - CB, c = wp - CS; float ra = length(a), rb = length(b); a /= ra; b /= rb; c = normalize(c);
   vec2 ua = uvOf(a, yA), ub = uvOf(b, yB), us = uvOf(c, yS);
   vec3 ca = pano(tA, ua), cb = pano(tB, ub), cs = pano(tS, us);
-  if (mode == 0) { o = vec4(cs, alpha); return; }                        // тло: натягнута сітка — лише там, де не бачить жодна точка
   if (edge()) discard;
   float na = abs(dot(nn, a)), nb = abs(dot(nn, b));
   float wa = vis(dA, ua, ra, sqrt(1.0 - na*na)/max(na, 0.02)) * (1.0 - s + 0.002), wb = vis(dB, ub, rb, sqrt(1.0 - nb*nb)/max(nb, 0.02)) * (s + 0.002), w = wa + wb;
@@ -205,8 +224,25 @@ void main(){
   o = vec4(mix(m, cs, own), 1.0); }`);
 const P2 = prog(`layout(location=0) in vec3 pos; uniform mat4 mvp; uniform vec3 c; uniform float r; out float rr;
 void main(){ rr = length(pos.xz); gl_Position = mvp * vec4(c + vec3(pos.x*r, 0.0, pos.z*r), 1.0); }`,
-`in float rr; uniform vec4 col; out vec4 o;
-void main(){ float a = smoothstep(0.62,0.70,rr) * (1.0 - smoothstep(0.92,1.0,rr)) + 0.18*(1.0-smoothstep(0.0,0.62,rr)); o = vec4(col.rgb, col.a*a); }`);
+`in float rr; uniform vec4 col; uniform float fill; out vec4 o;
+void main(){ float a = max(smoothstep(0.56,0.62,rr) * (1.0 - smoothstep(0.76,0.82,rr)), fill*(1.0 - smoothstep(0.53,0.60,rr))), sh = 0.42*(1.0 - smoothstep(0.0, 1.0, abs(rr - 0.69)/0.31)), al = a + sh*(1.0 - a); o = vec4(col.rgb*a/max(al, 1e-4), col.a*al); }`);
+
+// розмазування на ходу: зсув пікселя за останні BLUR секунд (з глибини кадру) → змазка вздовж нього
+const BLUR = +(new URLSearchParams(location.search).get('blur') || .05);
+const PB = prog(`out vec2 q; void main(){ q = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); gl_Position = vec4(q, 0.0, 1.0); }`,
+`in vec2 q; uniform sampler2D img, dep; uniform vec3 F, R, U, F0, R0, U0, mv; uniform vec2 th; uniform float zn, zf; out vec4 o;
+void main(){ vec2 uv = q*.5 + .5; float z = texture(dep, uv).r*2.0 - 1.0, d = min(2.0*zf*zn/(zf + zn - z*(zf - zn)), 60.0);
+  vec3 w = (F + R*q.x*th.x + U*q.y*th.y)*d + mv; float k = max(dot(w, F0), 0.05); vec2 p = vec2(dot(w, R0)/th.x, dot(w, U0)/th.y)/k, v = (q - p)*.5; float l = length(v); if (l > .07) v *= .07/l;
+  float j = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5; vec3 c = vec3(0.0);
+  for (int i = 0; i < ${MOBILE ? 8 : 14}; i++) c += texture(img, uv + v*((float(i) + .5 + j)/${MOBILE ? 8 : 14}.0 - .5)).rgb; o = vec4(c/${MOBILE ? 8 : 14}.0, 1.0); }`);
+let FB = null;
+function flightBuf(w, h) { if (FB && FB.w === w && FB.h === h) return FB; if (FB) { gl.deleteTexture(FB.c); gl.deleteTexture(FB.d); gl.deleteFramebuffer(FB.f); } const tex = (fi, ft, ty, fl) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, fi, w, h, 0, ft, ty, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, fl], [gl.TEXTURE_MAG_FILTER, fl], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+  gl.activeTexture(gl.TEXTURE0); FB = { w, h, c: tex(gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR), d: tex(gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.NEAREST), f: gl.createFramebuffer() }; gl.bindFramebuffer(gl.FRAMEBUFFER, FB.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, FB.c, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, FB.d, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return FB; }
+let pose = null;                                  // поза камери в минулому кадрі — для швидкості
+function smear(dt) { const a = axes(), k = pose && dt > 0 ? Math.min(3, BLUR/dt) : 0, th = Math.tan(fov*Math.PI/360), as = canvas.width/canvas.height, y0 = yaw, p0 = pitch; let m = [0, 0, 0], b = a;
+  if (k) { m = cam.map((v, i) => (v - pose.cam[i])*k); yaw = y0 - (y0 - pose.yaw)*k*.3; pitch = p0 - (p0 - pose.pitch)*k*.3; b = axes(); yaw = y0; pitch = p0; }
+  const u = PB.u; gl.useProgram(PB.p); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); bindT(0, FB.c); bindT(1, FB.d); gl.uniform1i(u.img, 0); gl.uniform1i(u.dep, 1); gl.uniform3fv(u.F, a.f); gl.uniform3fv(u.R, a.r); gl.uniform3fv(u.U, a.u); gl.uniform3fv(u.F0, b.f); gl.uniform3fv(u.R0, b.r); gl.uniform3fv(u.U0, b.u); gl.uniform3fv(u.mv, m); gl.uniform2f(u.th, th*as, th); gl.uniform1f(u.zn, .05); gl.uniform1f(u.zf, 30000);
+  gl.bindVertexArray(emptyVao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.enable(gl.DEPTH_TEST); }
 
 // диск для кола на підлозі
 const disc = (() => { const v = [0,0,0]; const N = 48; for (let i = 0; i <= N; i++) { const a = i/N*Math.PI*2; v.push(Math.cos(a),0,Math.sin(a)); }
@@ -257,13 +293,14 @@ const slices = blob => new Promise((a, b) => { const id = ++wid; cuts.set(id, [a
   .catch(() => createImageBitmap(blob).then(b => ({ W: b.width, H: b.height, S: b.height, parts: [b] })));      // браузер без цього в потоці — однією смугою
 const freeSlices = c => c.parts.forEach(p => p.close && p.close());
 
-function load(n) {
+// lite — легка панорама 2K для точок, повз які пролітаємо на повільному інтернеті; чітка довантажиться, якщо тут зупинитись
+function load(n, lite) {
   if (cache.has(n)) { const e = cache.get(n); e.used = performance.now(); if (!e.ready && e.pr) progress(n, (e.pr[0] + e.pr[2]) / (e.pr[1] + e.pr[3])); return e.p; }
-  const e = { used: performance.now(), pr: [0, 900000, 0, MOBILE ? 300000 : 1000000] };
+  const small = MOBILE || !!lite, e = { used: performance.now(), lite: !MOBILE && small, pr: [0, 500000, 0, small ? 300000 : 1000000] };
   const upd = (k) => (got, tot) => { e.pr[k] = got; e.pr[k+1] = tot; progress(n, (e.pr[0] + e.pr[2]) / (e.pr[1] + e.pr[3])); };
   e.p = Promise.all([
-    fetchProg(BASE + 'depth/' + n + '.bin', 900000, upd(0)).then(b => b.arrayBuffer()).then(unpack),
-    fetchProg(BASE + (MOBILE ? 'pano_m/' : 'pano/') + n + '.jpg', e.pr[3], upd(2))
+    fetchProg(BASE + 'depth/' + n + '.bin', 500000, upd(0)).then(b => b.arrayBuffer()).then(unpack),
+    fetchProg(BASE + (small ? 'pano_m/' : 'pano/') + n + '.jpg', e.pr[3], upd(2))
       .then(slices)
   ]).then(async ([d, bmp]) => {
     const h = d.v; e.box = d.box; if (trip) await nextFrame();
@@ -296,11 +333,11 @@ function texParams() {
 const HDDIR = (MOBILE || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 6144) ? 'pano/' : 'pano_hd/';
 let hdAbort = null;
 async function sharpen(n) {
-  const e = cache.get(n); if (!e || e.hdTex || (!MOBILE && node(n).transit)) return;
+  const e = cache.get(n); if (!e || e.hdTex || (!MOBILE && node(n).transit && !e.lite)) return; const dirOf = () => node(n).transit ? 'pano/' : HDDIR;
   if (hdAbort) hdAbort.abort(); const ac = hdAbort = new AbortController();
   let bmp;
   try {
-    const b = await fetchProg(BASE + HDDIR + n + '.jpg', MOBILE ? 3500000 : 3000000, () => {}, ac.signal);
+    const b = await fetchProg(BASE + dirOf() + n + '.jpg', MOBILE ? 3500000 : 3000000, () => {}, ac.signal);
     bmp = await slices(b);
     await new Promise(r => { const c = () => !trip ? r() : setTimeout(c, 60); c(); });
   } catch (_) { return; }       // нема файлу / пішли далі — лишаємо легку
@@ -311,14 +348,14 @@ async function sharpen(n) {
   e.hdTex = tx; window.__hdW = w;
 }
 function trim() {
-  const keep = new Set([cur, from, opening].concat(cur ? node(cur).links : []).concat(trip ? trip.r : []));
+  const keep = new Set([cur, from, opening].concat(cur && !trip ? node(cur).links : []).concat(trip ? trip.r.slice(Math.max(0, trip.i), trip.i + WIN + 2) : []));
   const all = [...cache.entries()].filter(([k, e]) => e.ready && !keep.has(k)).sort((a, b) => a[1].used - b[1].used);
   while (cache.size > MAXCACHE && all.length) { const [k, e] = all.shift(); gl.deleteTexture(e.tex); gl.deleteTexture(e.dt); if (e.hdTex) gl.deleteTexture(e.hdTex); cache.delete(k); }
 }
-let preTok = 0;
-function preload(n) { const tok = ++preTok; let p = Promise.resolve();      // спершу сусіди за напрямом погляду
-  const c = vpos(n), L = node(n).links.slice().sort((a, b) => turn(c, vpos(a)) - turn(c, vpos(b)));
-  for (const l of L) p = p.then(() => tok === preTok ? load(l) : 0).then(() => { if (!trip && cur === n && cache.get(l) && cache.get(l).ready) tryFine(n, l); }).catch(() => {}); }
+const WIN = MOBILE ? 4 : 7; let preTok = 0;
+function preload(n) { const tok = ++preTok, c = vpos(n), R = reach(n); let p = Promise.resolve();      // спершу те, куди дивимось і що близько
+  const L = Object.keys(R.D).filter(m => m !== n && (R.D[m] < 4.2 || node(n).links.includes(m))).sort((a, b) => R.D[a] + turn(c, vpos(a))*1.3 - R.D[b] - turn(c, vpos(b))*1.3).slice(0, MOBILE ? 4 : 9);
+  for (const l of L) p = p.then(() => tok === preTok ? load(l, slowNet() && node(l).transit) : 0).then(() => { if (!trip && cur === n && node(n).links.includes(l) && cache.get(l) && cache.get(l).ready) { tryFine(n, l); warmUp(); } }).catch(() => {}); }
 function turn(c, p) { let d = Math.atan2(p[0]-c[0], -(p[2]-c[2])) - yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d); }
 
 // ---------- рух: шлях через усі проміжні точки одним рівним польотом
@@ -333,35 +370,54 @@ function route(a, b) {                     // найкоротший шлях к
   return null;
 }
 let trip = null, fade = 0, settle = 0, leave = 0;
-const VMAX = 2.0, ACC = 2.8, WALK = 24;       // м/с, м/с², найдовший політ (м); далі — перехід затемненням
-async function go(n, fly) {
-  if (n === cur || trip || fade) return;
+const VMAX = 2.0, ACC = 2.8, WALK = 34;       // м/с, м/с², найдовший політ (м); далі — перехід затемненням
+// повільний інтернет: дрібні проміжні точки, яких ще нема, пропустити — кроки стануть ширші, але політ не чекатиме
+const NET = { b: 0, t: 0 }, rate = () => NET.b > 1.5e6 ? NET.b / NET.t : 0, slowNet = () => { const v = rate(); return !v || v < 4500; };        // байт/мс
+function thin(r) { const v = rate(); if (!v) return r; let L = 0, need = 0; for (let i = 1; i < r.length; i++) { L += dist3(r[i-1], r[i]); if (!cache.has(r[i])) need += MOBILE || slowNet() ? 7e5 : 1.4e6; } if (need / v < L / VMAX * 850) return r;
+  const o = [r[0]]; for (let i = 1; i < r.length - 1; i++) { const gap = dist3(o[o.length-1], r[i+1]); if (!node(r[i]).fine || cache.has(r[i]) || gap > (node(r[i]).out ? 3.6 : 2.4)) o.push(r[i]); } o.push(r[r.length-1]); return o; }
+const cumOf = pts => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i-1] + Math.hypot(...pts[i].map((v, k) => v - pts[i-1][k]))); return c; };
+async function feed(T) { while (trip === T) { let j = -1; for (let i = Math.max(1, T.i); i < T.r.length && i <= T.i + WIN; i++) if (!cache.has(T.r[i])) { j = i; break; }
+    if (j < 0) { if (T.i + WIN >= T.r.length - 1 && !hold) return; await new Promise(r => setTimeout(r, 40)); continue; } try { await load(T.r[j], slowNet() && j < T.r.length - 1); } catch (_) { await new Promise(r => setTimeout(r, 400)); } } }
+// fly — іти за будь-якої відстані; o.look — наприкінці стати обличчям до кімнати (мініатюри, мапа, поверхи)
+async function go(n, fly, o) {
+  if (n === cur || trip || fade || opening) return; flights(); if (node(n).stair) n = landing(n); turnTo = null;
   const R = cur ? route(cur, n) : null;
-  if (!cur || !R || (R.L > WALK && !fly)) return jumpTo(n);
-  const pts = R.r.map(vpos), cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + Math.hypot(...pts[i].map((v, k) => v - pts[i-1][k])));
-  opening = n; showFor = R.r[1];
-  try { await load(R.r[1]); } catch (_) { opening = null; showFor = null; toast.textContent = 'Could not load this view'; toast.style.opacity = 1; return; }
-  progress(R.r[1], 1); showFor = null;
-  trip = { r: R.r, pts, cum, s: 0, v: 0, i: 0, vmax: VMAX + Math.min(1.6, Math.max(0, cum[cum.length-1] - 4) * 0.14) }; leave = 1; from = R.r[0]; opening = null;
-  const L = R.r.slice(2), more = async () => { while (L.length) { try { await load(L.shift()); } catch (_) {} } }; more(); more();      // дві точки шляху паралельно, щоб політ не чекав на панораму
+  if (!cur || !R || (R.L > WALK && !fly)) return jumpTo(n, o);
+  const r = thin(R.r), pts = r.map(vpos), cum = cumOf(pts);
+  opening = n; showFor = r[1];
+  try { await load(r[1], slowNet() && r.length > 2); } catch (_) { opening = null; showFor = null; toast.textContent = 'Could not load this view'; toast.style.opacity = 1; return; }
+  progress(r[1], 1); showFor = null; const L = cum[cum.length-1];
+  const T = trip = { r, pts, cum, s: 0, v: 0, i: 0, vmax: r.some(q => node(q).stair) ? 1.75 : VMAX + Math.min(1.8, Math.max(0, L - 4) * .13), look: o && o.look ? node(n).look*RAD : null, st: r.some(q => node(q).stair), w: 0, slow: 1, free: false }; leave = 1; from = r[0]; opening = null; pose = null; feed(T); feed(T);
 }
-async function jumpTo(n) {                 // далеко або без шляху: м'яке затемнення
+function extendTrip(n) { const T = trip, e = T.r[T.r.length-1], R = route(e, n); if (!R || R.r.some(q => T.r.slice(-3, -1).includes(q))) return; const a = thin(R.r).slice(1); T.r.push(...a); T.pts.push(...a.map(vpos)); T.cum = cumOf(T.pts); T.st = T.st || a.some(q => node(q).stair); feed(T); }
+let oldYaw = null;
+async function jumpTo(n, o) {                 // далеко або без шляху: м'яке затемнення
   opening = n; showFor = n;
   try { let e = await load(n); if (!cache.has(n)) e = await load(n); } catch (e) { opening = null; showFor = null; toast.textContent = 'Could not load this view'; toast.style.opacity = 1; return; }
   progress(n, 1); showFor = null; msg.classList.add('gone');
-  from = cur; cur = n; cam = vpos(n); fade = from ? 1 : 0; opening = null; if (!from) arrived();
+  from = cur; cur = n; cam = vpos(n); fade = from ? 1 : 0; opening = null; if (from && o && o.look) { oldYaw = yaw; yaw = node(n).look*RAD; pitch = -.06; } if (!from) arrived();
   else uiUpdate();
 }
-function arrived() { from = null; cam = vpos(cur); uiUpdate(); sharpen(cur); preload(cur); trim(); }
+let warm = false;
+function warmUp() { if (warm || trip || fade || !(BLUR > 0)) return; warm = true; const b = flightBuf(canvas.width, canvas.height), l = node(cur).links.find(x => cache.has(x) && cache.get(x).ready); gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (l) drawVolume(cur, l, .5); gl.bindFramebuffer(gl.FRAMEBUFFER, null); smear(0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
+function arrived() { from = null; oldYaw = null; cam = vpos(cur); uiUpdate(); sharpen(cur); preload(cur); trim(); }
 // гладка крива через точки з рівною швидкістю: дотична — середнє напрямків сусідніх кроків
 function along(T, i, k) { const p = T.pts, n = p.length, L = q => T.cum[q+1] - T.cum[q], u = q => p[q+1].map((v, a) => (v - p[q][a]) / L(q)), u1 = u(i), u0 = i ? u(i-1) : u1, u2 = i + 2 < n ? u(i+1) : u1, l = L(i), k2 = k*k, k3 = k2*k;
   return p[i].map((b, a) => (2*k3-3*k2+1)*b + (k3-2*k2+k)*(u0[a]+u1[a])/2*l + (-2*k3+3*k2)*p[i+1][a] + (k3-k2)*(u1[a]+u2[a])/2*l); }
+// погляд іде за рухом: доки напрям у межах 25° від погляду — не чіпати, далі плавно довертати (сходи, кути, рух назад)
+function steer(T, dt) {
+  const end = T.cum[T.cum.length-1], left = end - T.s; let t = Math.min(end, T.s + 1.1), i = T.i; while (i < T.r.length - 2 && T.cum[i+1] < t) i++; const p = along(T, i, Math.min(1, (t - T.cum[i])/(T.cum[i+1] - T.cum[i]))), f = flat(p, cam); if (f > .12) T.h = head(cam, p);
+  if (T.h === undefined) T.h = yaw; const off = wrap(T.h - yaw), dead = (T.st ? 12 : 25)*RAD; T.slow = T.free ? 1 : Math.max(.45, Math.cos(Math.max(0, Math.abs(off) - .5))); if (T.free) return;
+  let d = Math.sign(off)*Math.max(0, Math.abs(off) - dead); if (T.look !== null) { const e = Math.min(1, Math.max(0, 1 - left/2.2)); d = d*(1 - e) + wrap(T.look - yaw)*e; }
+  const want = Math.max(-1.7, Math.min(1.7, d*2.6)); T.w += (want - T.w)*Math.min(1, dt*7); yaw += T.w*dt;
+  if (T.st || T.look !== null) { const sl = f > .12 && left > .6 ? Math.max(-.4, Math.min(.25, (p[1] - cam[1])/Math.max(f, .3)*.55)) : 0; pitch += (sl - .06 - pitch)*Math.min(1, dt*2); }
+}
 function tickTrip(dt) {
-  const T = trip, last = T.r.length - 1; let ok = 1; while (ok < last && cache.get(T.r[ok+1]) && cache.get(T.r[ok+1]).ready) ok++;
-  const lim = T.cum[ok], want = Math.min(T.vmax, Math.sqrt(Math.max(0, 2*ACC*(lim - T.s))));       // не встигло завантажитись — плавно пригальмувати біля готової точки
-  T.v = want < T.v ? want : Math.min(want, T.v + ACC*dt); T.s = Math.min(lim, T.s + Math.max(T.v, 0.04)*dt);
-  while (T.i < last - 1 && T.s >= T.cum[T.i+1]) T.i++;
-  const L = T.cum[T.i+1] - T.cum[T.i], k = Math.min(1, (T.s - T.cum[T.i]) / L);
+  const T = trip, last = T.r.length - 1; let ok = T.i; while (ok < last && cache.get(T.r[ok+1]) && cache.get(T.r[ok+1]).ready) ok++;
+  const lim = T.cum[ok], want = Math.min(T.vmax*T.slow, Math.sqrt(Math.max(0, 2*ACC*(lim - T.s))));       // не встигло завантажитись — плавно пригальмувати біля готової точки
+  T.v = want < T.v ? Math.max(want, T.v - ACC*2.2*dt) : Math.min(want, T.v + ACC*dt); T.s = Math.min(lim, T.s + Math.max(T.v, 0.04)*dt);
+  while (T.i < last - 1 && T.i + 1 < ok && T.s >= T.cum[T.i+1]) T.i++;
+  steer(T, dt); const L = T.cum[T.i+1] - T.cum[T.i], k = Math.min(1, (T.s - T.cum[T.i]) / L);
   from = T.r[T.i]; cur = T.r[T.i+1]; cam = along(T, T.i, k); T.k = k; leave = Math.max(0, leave - dt/0.12);
   if (T.s >= T.cum[last] - 0.002) { trip = null; settle = 1; T.k = 1; lastPair = [from, cur]; arrived(); }
 }
@@ -405,7 +461,10 @@ function drawVolume(a, b, k) {
   bindT(0, A.hdTex || A.tex); bindT(1, B.hdTex || B.tex); bindT(2, A.dt); bindT(3, B.dt);
   gl.uniform1i(u.tA, 0); gl.uniform1i(u.tB, 1); gl.uniform1i(u.dA, 2); gl.uniform1i(u.dB, 3);
   const one = (g, ch, n, t, d, mode, alpha, bias) => { gl.bindVertexArray(g.vao); gl.uniform4i(u.G, g.w, g.h, g.step, DW); gl.uniform3fv(u.C, vpos(n)); gl.uniform3fv(u.CS, vpos(n)); gl.uniform1f(u.yaw, yawOf(n)); gl.uniform1f(u.yS, yawOf(n));
-    gl.uniform1i(u.tS, t); gl.uniform1i(u.dS, d); gl.uniform1i(u.mode, mode); gl.uniform1f(u.alpha, alpha); gl.uniform1f(u.bias, bias); for (const c of ch) gl.drawElements(gl.TRIANGLES, g.part[c][1], gl.UNSIGNED_INT, g.part[c][0]); };
+    gl.uniform1i(u.tS, t); gl.uniform1i(u.dS, d); gl.uniform1i(u.mode, mode); gl.uniform1f(u.alpha, alpha); gl.uniform1f(u.bias, bias); gl.uniform1i(u.soft, STRETCH ? SOFT : 0); for (const c of ch) gl.drawElements(gl.TRIANGLES, g.part[c][1], gl.UNSIGNED_INT, g.part[c][0]); };
+  if (STRETCH) {                                     // поверхня за краєм предмета тягнеться; спершу глибина нової сітки, тоді її колір — без подвійного накладання
+    const al = Math.min(1, Math.max(0, (k - .1)/.8)), q = window.__q !== undefined ? window.__q : al*al*(3 - 2*al); one(fine, ca, a, 0, 2, 0, 1, 0); if (q <= .003) return void gl.bindVertexArray(null);
+    gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(false, false, false, false); one(fine, cb, b, 1, 3, 0, 1, 0); gl.colorMask(true, true, true, true); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); one(fine, cb, b, 1, 3, 0, q, 0); gl.disable(gl.BLEND); gl.depthFunc(gl.LESS); gl.bindVertexArray(null); return; }
   // тло: натягнута сітка на випадок щілин
   one(coarse, ca, a, 0, 2, 0, 1, 0); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); one(coarse, cb, b, 1, 3, 0, s, 0); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT);
   // поверхні обох точок разом; ближча за часом — попереду на похибку глибини
@@ -428,31 +487,11 @@ function seen(p) {
     const jj = Math.min(DH-1, Math.max(0, j+dj)), ii = ((i+di) % DW + DW) % DW; m = Math.max(m, 1/(Math.max(e.depth[jj*DW+ii], 1)*KD)); }
   return m >= r - 0.35 - r*0.04;
 }
-function spots() {
-  if (!cur || trip || fade) return [];
-  const c = vpos(cur);
-  return node(cur).links.map(l => { const p = vfloor(l); const d = Math.hypot(p[0]-c[0], p[2]-c[2]);
-    const bridge = isBridge(cur, l);
-    return { n: l, p, r: Math.min(0.45, 0.15 + d*0.03) * (node(l).transit ? 0.8 : 1), bridge, vis: bridge || seen(p) }; });
-}
-let ringA = 0;
-function drawSpots() {
-  if (ringA <= 0.01) return;
-  gl.useProgram(P2.p); gl.uniformMatrix4fv(P2.u.mvp, false, MVP); gl.bindVertexArray(disc.vao);
-  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
-  for (const s of spots()) {
-    gl.uniform3fv(P2.u.c, s.p); gl.uniform1f(P2.u.r, s.r);
-    const a = (s.n === hover ? 1 : (s.vis ? .8 : .3)) * ringA;
-    gl.uniform4fv(P2.u.col, s.bridge ? [1, .75, .3, a] : [1, 1, 1, a]);
-    gl.drawArrays(gl.TRIANGLE_FAN, 0, disc.n);
-  }
-  gl.disable(gl.BLEND); gl.bindVertexArray(null); gl.enable(gl.DEPTH_TEST);
-}
 let last = performance.now();
 function frame(now) { render(now); requestAnimationFrame(frame); }
 function render(now) {
   const dt = Math.min(0.05, Math.max(0, (now - last)/1000)); last = now;
-  if (trip) tickTrip(dt);
+  if (trip) tickTrip(dt); tickWalk(dt);
   if (fade) { fade = Math.max(0, fade - dt/0.6); if (!fade) arrived(); }
   ringA = trip || fade ? 0 : Math.min(1, ringA + dt/0.35);
   const r = Math.min(devicePixelRatio || 1, 2);
@@ -462,49 +501,144 @@ function render(now) {
   MVP = mul(persp(fov*Math.PI/180, canvas.width/canvas.height, 0.05, 30000), view(cam));
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
   if (window.__freeze) { const [fa, fb, fk] = window.__freeze, p = vpos(fa), q = vpos(fb); cam = p.map((v, i) => v + (q[i]-v)*fk); MVP = mul(persp(fov*Math.PI/180, canvas.width/canvas.height, 0.05, 400), view(cam)); drawVolume(fa, fb, fk); return; }
-  if (trip) { drawVolume(from, cur, trip.k); if (leave > 0 && trip.i === 0) drawStill(from, leave); }
-  else if (fade) { drawStill(from, 1); drawStill(cur, 1 - fade*fade); }
+  if (trip) { const b = BLUR > 0 && flightBuf(canvas.width, canvas.height); if (b) { gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); } drawVolume(from, cur, trip.k); if (leave > 0 && trip.i === 0) drawStill(from, leave);
+    if (b) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); smear(dt); } pose = { cam: cam.slice(), yaw, pitch }; }
+  else if (fade) { const y = yaw; if (oldYaw !== null) yaw = oldYaw; drawStill(from, 1); yaw = y; drawStill(cur, 1 - fade*fade); }
   else if (cur && settle > 0 && lastPair) { settle = Math.max(0, settle - dt/0.16); drawVolume(lastPair[0], lastPair[1], 1); drawStill(cur, 1 - settle); }
   else if (cur) drawStill(cur, 1);
-  drawSpots(); if (!map.classList.contains('off')) drawMap();
+  drawSpots(now); layoutSigns(); if (!map.classList.contains('off')) drawMap();
 }
 
-// ---------- клік по колу / підлозі
+// ---------- хода: куди можна піти, куди веде клік, вказівники в кадрі, кнопки кроку
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), head = (a, b) => Math.atan2(b[0]-a[0], -(b[2]-a[2])), flat = (a, b) => Math.hypot(a[0]-b[0], a[2]-b[2]), RAD = Math.PI/180;
+const FOOT = '<svg viewBox="0 0 24 24"><path d="M8 3c2 0 3 2 3 4.500S10 12 8.500 12 5.500 10 5.500 7.500 6 3 8 3zM6 14h4.500v2a2.200 2.200 0 0 1-4.500 0zM16 7c2 0 2.500 2 2.500 4.500S17.500 16 16 16s-3-2-3-4.500S14 7 16 7zM13.500 18H18v1.500a2.200 2.200 0 0 1-4.500 0z"/></svg>';
+const CHEV = '<svg class="c" viewBox="0 0 24 24"><path d="M5 12.500l7-7 7 7M5 19l7-7 7 7"/></svg>';
+// сходові марші: вузли знизу вгору, нижній і верхній майданчик
+let FLIGHTS = null; const flightOf = new Map();
+function flights() {
+  if (FLIGHTS) return FLIGHTS; FLIGHTS = []; const done = new Set();
+  for (const n of NAMES) { if (!node(n).stair || done.has(n)) continue; const c = [], q = [n]; done.add(n);
+    while (q.length) { const u = q.pop(); c.push(u); for (const l of node(u).links) if (node(l).stair && !done.has(l)) { done.add(l); q.push(l); } }
+    const ends = []; for (const u of c) for (const l of node(u).links) if (!node(l).stair) ends.push([u, l]);
+    if (ends.length < 2) continue; ends.sort((a, b) => node(a[1]).floor - node(b[1]).floor); const lo = ends[0], hi = ends[ends.length-1], o = [lo[0]], s = new Set(o);
+    while (o[o.length-1] !== hi[0]) { const nx = node(o[o.length-1]).links.find(l => node(l).stair && !s.has(l)); if (!nx) break; s.add(nx); o.push(nx); }
+    const f = { r: o, lo: lo[1], hi: hi[1] }; FLIGHTS.push(f); o.forEach((u, i) => flightOf.set(u, { f, i })); }
+  return FLIGHTS;
+}
+// шлях кроками від точки до всіх інших
+let RE = null;
+function reach(a) {
+  if (RE && RE.a === a) return RE; const D = { [a]: 0 }, P = {}, open = new Set([a]);
+  while (open.size) { let u = null; for (const x of open) if (u === null || D[x] < D[u]) u = x; open.delete(u);
+    for (const v of node(u).links) { if (isBridge(u, v)) continue; const d = D[u] + dist3(u, v); if (!(d >= D[v])) { D[v] = d; P[v] = u; open.add(v); } } }
+  return RE = { a, D, P };
+}
+const pathTo = (R, n) => { const r = [n]; while (r[0] !== R.a) { const p = R.P[r[0]]; if (!p) return null; r.unshift(p); } return r; };
+// кола на підлозі: видимі точки довкола, проріджені, щоб не зливались
+let SP = { n: null, l: [] };
+function spots() {
+  if (!cur || trip || fade) return []; const e = cache.get(cur), ok = !!(e && e.ready); if (SP.n === cur && SP.ok === ok) return SP.l;
+  const R = reach(cur), c = vpos(cur), far = node(cur).out ? 15 : 8, q = [], st = !!node(cur).stair;
+  for (const n in R.D) { if (n === cur || node(n).stair) continue; const d = flat(vpos(n), c); if (d > far || R.D[n] > 1.3*d + .7 || Math.abs(node(n).floor - node(cur).floor) > (node(cur).out ? 160 : 45) && !st) continue; const p = vfloor(n); if (seen(p)) q.push({ n, p, d, h: head(c, p), key: !node(n).transit }); }
+  q.sort((a, b) => (a.d < 1.5) - (b.d < 1.5) || b.key - a.key || a.d - b.d); const l = [];
+  for (const s of q) if (l.every(o => flat(o.p, s.p) > (s.key && o.key ? 1.1 : 1.7) && (Math.abs(wrap(o.h - s.h)) > 13*RAD || Math.abs(o.d - s.d) > 2.4)) && !(s.d < 1.5 && l.some(o => Math.abs(wrap(o.h - s.h)) < 40*RAD))) l.push(s);
+  for (const s of l) { s.r = Math.min(.5, .17 + s.d*.032) * (s.key ? 1.15 : .85); s.vis = true; }
+  SP = { n: cur, ok, l }; return l;
+}
+let ringA = 0, pulse = 0;
+function drawSpots(now) {
+  if (ringA <= .01) return; gl.useProgram(P2.p); gl.uniformMatrix4fv(P2.u.mvp, false, MVP); gl.bindVertexArray(disc.vao); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
+  const L = spots().slice(); if (hover && !L.some(s => s.n === hover)) { const p = vfloor(hover); L.push({ n: hover, p, r: Math.min(.5, .17 + flat(p, cam)*.032), key: !node(hover).transit }); }
+  for (const s of L) { const on = s.n === hover, w = 1 + (s.key ? .05 : .03)*Math.sin(now/420) + pulse*.35*Math.abs(Math.sin(now/130));
+    gl.uniform3fv(P2.u.c, s.p); gl.uniform1f(P2.u.r, s.r*1.25*w*(on ? 1.15 : 1)); gl.uniform1f(P2.u.fill, on ? .55 : s.key ? .22 : .08); gl.uniform4fv(P2.u.col, [1, 1, 1, (on ? 1 : s.key ? .95 : .7)*ringA]); gl.drawArrays(gl.TRIANGLE_FAN, 0, disc.n); }
+  gl.disable(gl.BLEND); gl.bindVertexArray(null); gl.enable(gl.DEPTH_TEST);
+}
 function rayAt(x, y) {
   const a = canvas.clientWidth / canvas.clientHeight, th = Math.tan(fov*Math.PI/360);
   const nx = (x / canvas.clientWidth * 2 - 1) * th * a, ny = (1 - y / canvas.clientHeight * 2) * th, { f, r, u } = axes();
   const d = [f[0]+r[0]*nx+u[0]*ny, f[1]+r[1]*nx+u[1]*ny, f[2]+r[2]*nx+u[2]*ny], l = Math.hypot(...d); return d.map(v => v/l);
 }
+// відстань уздовж променя — з карти глибини точки, де стоїмо
+function hitAt(d) { const e = cache.get(cur); if (!e || !e.depth) return 4; const lon = Math.atan2(d[0], -d[2]) + yawOf(cur), lat = Math.asin(Math.max(-1, Math.min(1, d[1])));
+  const i = Math.floor(((lon/(2*Math.PI) + .5) % 1 + 1) % 1 * DW) % DW, j = Math.min(DH-1, Math.max(0, Math.floor((.5 - lat/Math.PI) * DH))); return 1/(Math.max(e.depth[j*DW+i], 1)*KD); }
+// сходи: будь-який клік по сходинках веде на майданчик, а не на середину маршу
+function landing(n) { const s = flightOf.get(n); if (!s) return n; const me = flightOf.get(cur); if (me && me.f === s.f) return s.i >= me.i ? s.f.hi : s.f.lo; const R = reach(cur); return (R.D[s.f.lo] || 0) <= (R.D[s.f.hi] || 0) ? s.f.hi : s.f.lo; }
 function pick(x, y) {
-  if (!cur) return null; const d = rayAt(x, y); let best = null;
-  for (const s of spots()) {
-    if (d[1] >= -0.01 && !s.bridge) continue;
-    const tt = (s.p[1] - cam[1]) / d[1]; if (!(tt > 0)) continue;
-    const hx = cam[0] + d[0]*tt, hz = cam[2] + d[2]*tt, dd = Math.hypot(hx - s.p[0], hz - s.p[2]);
-    const lim = s.r * 1.6;
-    if (dd < lim && (!best || dd/lim < best.q)) best = { n: s.n, q: dd/lim };
-  }
-  if (!best && d[1] < -0.05) {     // клік по підлозі — найближча зв'язана точка в той бік
-    const fl = TOUR.nodes[cur].floor/100, tt = (fl - cam[1]) / d[1], hx = cam[0]+d[0]*tt, hz = cam[2]+d[2]*tt;
-    for (const s of spots()) { if (s.bridge) continue; const dd = Math.hypot(hx - s.p[0], hz - s.p[2]); if (dd < 1.4 && (!best || dd < best.q)) best = { n: s.n, q: dd }; }
-  }
-  return best && best.n;
+  if (!cur || trip || fade) return null; const d = rayAt(x, y), c = vpos(cur), R = reach(cur); let best = null; flights();
+  for (const s of spots()) { if (d[1] >= -.01) break; const t = (s.p[1] - c[1]) / d[1], dd = Math.hypot(c[0] + d[0]*t - s.p[0], c[2] + d[2]*t - s.p[2]) / (s.r*1.7); if (t > 0 && dd < 1 && (!best || dd < best.q)) best = { n: s.n, q: dd }; }
+  if (best) return best.n;
+  const out = node(cur).out, hz = Math.hypot(d[0], d[2]); if (hz < .12) return null;
+  let r = hitAt(d); const lim = out ? 15 : 11, floorHit = d[1] < -.05 && Math.abs(c[1] + d[1]*r - node(cur).floor/100) < .5; r = Math.min(r, lim/hz); const p = [c[0] + d[0]*r, c[1] + d[1]*r, c[2] + d[2]*r], rh = r*hz, hd = Math.atan2(d[0], -d[2]);
+  for (const n in R.D) { if (n === cur) continue; const f = vfloor(n), dn = flat(f, c), L = R.D[n]; if (L > lim*1.7 || dn > rh + 1.2 || L > 2*dn + 1.6) continue;
+    if (node(n).stair ? Math.abs(p[1] - f[1]) > .6 : floorHit ? Math.abs(p[1] - f[1]) > .45 : p[1] < f[1] - .5 || p[1] > f[1] + 4) continue;
+    if (Math.abs(wrap(head(c, f) - hd)) > (dn < 1.6 ? 60 : 40)*RAD) continue; const q = flat(f, p) + .2*Math.max(0, L - 1.3*dn); if (!best || q < best.q) best = { n, q }; }
+  if (!best || best.q > rh - .35 || best.q > (floorHit ? 1.6 : 4.5)) return null; return landing(best.n);
 }
-let drag = false, moved = 0, lx = 0, ly = 0; const touches = new Map(); let pinch0 = 0, fov0 = 0;
-canvas.addEventListener('pointerdown', e => { hideHint(); touches.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId);
+// крок уперед за поглядом (кнопка); n — звідки, yw — куди дивимось
+function ahead(n, yw) {
+  flights(); const c = vpos(n), me = flightOf.get(n);
+  if (me) { const { f, i } = me, up = i+1 < f.r.length ? f.r[i+1] : f.hi, dn = i ? f.r[i-1] : f.lo, a = Math.abs(wrap(head(c, vpos(up)) - yw)), b = Math.abs(wrap(head(c, vpos(dn)) - yw)); return a <= b ? f.hi : f.lo; }
+  const R = reach(n), far = node(n).out ? 5.5 : 3.3; let best = null;
+  for (const m in R.D) { if (m === n) continue; const p = vpos(m), d = flat(p, c), a = Math.abs(wrap(head(c, p) - yw)); if (d < .6 || d > far || R.D[m] > 1.3*d + .45 || a > 44*RAD) continue; const q = d*Math.cos(a) - a*1.1; if (!best || q > best.q) best = { n: m, q }; }
+  if (!best) for (const m of node(n).links) { const a = Math.abs(wrap(head(c, vpos(m)) - yw)); if (a < 75*RAD && (!best || a < best.q)) best = { n: m, q: a }; }
+  if (!best) return null; const s = flightOf.get(best.n); return s ? ((R.D[s.f.lo] || 0) <= (R.D[s.f.hi] || 0) ? s.f.hi : s.f.lo) : best.n;
+}
+// ---------- вказівники: сусідні кімнати й сходи
+const signs = document.getElementById('signs'), tip = document.getElementById('tip'), pad = document.getElementById('pad'), bgo = document.getElementById('pgo'); let SG = { n: null, l: [] }, lastView = '';
+const floorName = L => (TOUR.levels.find(l => l.id === L) || { name: '' }).name;
+function buildSigns() {
+  flights(); signs.textContent = ''; SG = { n: cur, l: [] }; if (!cur) return; const R = reach(cur), c = vpos(cur), me = flightOf.get(cur), L = [];
+  const spot = (r, min) => { let a = null; for (const n of r) { if (n === cur) continue; const p = vfloor(n), q = [p[0], p[1] + .95, p[2]]; if (seen(q) || seen(p)) a = n; else if (a) break; } return a && flat(vpos(a), c) >= (min || 0) ? a : null; };      // найдальша видима точка шляху
+  for (const f of FLIGHTS) {
+    if (me) { if (me.f !== f) continue; const up = f.r.slice(me.i+1).concat(f.hi), dn = f.r.slice(0, me.i).reverse().concat(f.lo); L.push({ to: f.hi, at: up[Math.min(1, up.length-1)], k: 'up' }, { to: f.lo, at: dn[Math.min(1, dn.length-1)], k: 'dn' }); continue; }
+    for (const [from, to, r, k] of [[f.lo, f.hi, f.r, 'up'], [f.hi, f.lo, f.r.slice().reverse(), 'dn']]) { if (!(R.D[from] <= 9) || lvl(from) !== lvl(cur) && R.D[from] > 4) continue; const p = pathTo(R, from); if (!p || p.some(n => node(n).stair)) continue; const a = spot(p.concat(r.slice(0, 3))); if (a) L.push({ to, at: a, k }); }
+  }
+  const far = node(cur).out ? 24 : 11, q = [];
+  if (!me) for (const k of ORDER) { if (k === cur || !(R.D[k] <= far) || R.D[k] < .9) continue; const p = pathTo(R, k); if (p.some(n => node(n).stair) || p.slice(1, -1).some(n => !node(n).transit && R.D[n] > .9)) continue; const a = spot(p); if (a) q.push({ to: k, at: a, k: 'rm', d: R.D[k] }); }
+  q.sort((a, b) => a.d - b.d); const used = new Set([label(cur)]); for (const s of q) { if (used.has(label(s.to))) continue; used.add(label(s.to)); L.push(s); if (used.size > 6) break; }
+  for (const s of L) { const el = s.el = document.createElement('button'); el.className = 'sign ' + s.k; el.innerHTML = s.k === 'rm' ? '<span></span>' : CHEV + '<span></span>'; el.querySelector('span').textContent = s.k === 'rm' ? label(s.to) : (s.k === 'up' ? 'Upstairs' : 'Downstairs') + (canvas.clientWidth < 700 ? '' : ' · ' + floorName(lvl(s.to)));
+    el.onclick = () => go(s.to, true); s.p = vfloor(s.at); signs.appendChild(el); s.w = el.offsetWidth; s.h = el.offsetHeight; }
+  SG.l = L; lastView = '';
+}
+function proj(p) { const M = MVP, w = M[3]*p[0] + M[7]*p[1] + M[11]*p[2] + M[15]; if (w < .1) return null; return [(M[0]*p[0] + M[4]*p[1] + M[8]*p[2] + M[12])/w*.5*canvas.clientWidth + canvas.clientWidth/2, canvas.clientHeight/2 - (M[1]*p[0] + M[5]*p[1] + M[9]*p[2] + M[13])/w*.5*canvas.clientHeight]; }
+function layoutSigns() {
+  const hide = trip || fade || !cur; signs.classList.toggle('off', !!hide); if (hide) return; if (SG.n !== cur) buildSigns();
+  const k = [yaw.toFixed(4), pitch.toFixed(4), fov.toFixed(2), canvas.clientWidth, canvas.clientHeight, cur, hover].join(); if (k === lastView) return; lastView = k;
+  const fl = document.getElementById('floors').getBoundingClientRect(), put = [[fl.left - 4, fl.top - 4, fl.right + 6, fl.bottom + 4]], W = canvas.clientWidth, bot = pad.getBoundingClientRect().top - 8, pr = pad.getBoundingClientRect();
+  for (const s of SG.l) { const a = proj([s.p[0], s.p[1] + .95, s.p[2]]), b = proj(s.p); let ok = a && a[0] > 30 && a[0] < W - 30 && a[1] > 60, side = ''; if (!ok && s.k !== 'rm') { const o = wrap(head(cam, s.p) - yaw), n = put.filter(q => q[4] === (o < 0 ? 'l' : 'r')).length; side = o < 0 ? 'l' : 'r';      // сходи поза кадром — позначка біля краю екрана
+      const x = o < 0 ? (W < 700 ? 14 : 66) : W - s.w - 30, y = canvas.clientHeight*(W < 700 ? .26 : .36) + n*(s.h + 10); put.push([x - 4, y - 4, x + s.w + 24, y + s.h + 4, side]); s.el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; s.el.style.setProperty('--h', '0px'); }
+    if (ok) { const y = Math.min(a[1], bot), x = Math.max(s.w/2 + (y > fl.top - 6 && y - s.h < fl.bottom + 6 ? fl.right + 12 : 8), Math.min(W - s.w/2 - 8, a[0])), r = [x - s.w/2 - 4, y - s.h - 4, x + s.w/2 + 4, y + 4];
+      if (put.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) ok = false; else { put.push(r); s.el.style.transform = `translate(${Math.round(x - s.w/2)}px,${Math.round(y - s.h)}px)`; s.el.style.setProperty('--h', Math.max(0, Math.min(b ? b[1] - y - 4 : 0, canvas.clientHeight)) + 'px'); } }
+    s.el.classList.toggle('on', !!ok || !!side); s.el.classList.toggle('el', side === 'l'); s.el.classList.toggle('er', side === 'r'); }
+  const t = hover && proj(vfloor(hover)); if (t && !SG.l.some(s => s.to === hover && s.el.classList.contains('on'))) { const up = node(hover).floor - node(cur).floor; tip.innerHTML = FOOT + '<span></span>'; tip.lastChild.textContent = Math.abs(up) > 120 ? (up > 0 ? 'Go upstairs' : 'Go downstairs') : label(hover) !== label(cur) ? label(hover) : 'Walk here'; tip.style.transform = `translate(${Math.round(t[0])}px,${Math.round(Math.min(t[1], bot) + 14)}px) translateX(-50%)`; tip.classList.add('on'); } else tip.classList.remove('on');
+  bgo.classList.toggle('no', !ahead(cur, yaw));
+}
+// ---------- миша, дотик, кнопки
+let drag = false, moved = 0, lx = 0, ly = 0, mx = -1, my = -1, hold = false, turnTo = null; const touches = new Map(); let pinch0 = 0, fov0 = 0;
+canvas.addEventListener('pointerdown', e => { hideHint(); turnTo = null; touches.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId);
   if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch0 = Math.hypot(a[0]-b[0], a[1]-b[1]); fov0 = fov; drag = false; moved = 99; return; }
   drag = true; moved = 0; lx = e.clientX; ly = e.clientY; });
 const up = e => { const was = touches.size; touches.delete(e.pointerId); if (was === 2) { drag = false; return; }
-  if (drag && moved < 8 && e.type === 'pointerup') { const n = pick(e.clientX, e.clientY); if (n) go(n, true); } drag = false; };
+  if (drag && moved < 8 && e.type === 'pointerup' && !trip && !fade) { const n = pick(e.clientX, e.clientY); if (n) go(n, true); else pulse = 1; } drag = false; };      // туди не пройти — кола на мить пульсують
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('pointermove', e => {
   if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
   if (touches.size === 2) { const [a, b] = [...touches.values()]; const d = Math.hypot(a[0]-b[0], a[1]-b[1]); if (pinch0) fov = Math.max(30, Math.min(110, fov0 * pinch0 / d)); return; }
-  if (drag) { const k = (fov*Math.PI/180) / canvas.clientHeight, dx = e.clientX - lx, dy = e.clientY - ly; moved += Math.abs(dx) + Math.abs(dy);
-    yaw -= dx*k; pitch = Math.max(-1.5, Math.min(1.5, pitch + dy*k)); lx = e.clientX; ly = e.clientY; }
-  else { hover = pick(e.clientX, e.clientY); canvas.classList.toggle('go', !!hover); }
+  if (drag) { const k = (fov*Math.PI/180) / canvas.clientHeight, dx = e.clientX - lx, dy = e.clientY - ly; moved += Math.abs(dx) + Math.abs(dy); if (trip && moved > 8) trip.free = true;
+    yaw -= dx*k; pitch = Math.max(-1.5, Math.min(1.5, pitch + dy*k)); lx = e.clientX; ly = e.clientY; mx = -1; }
+  else if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; }
 });
+canvas.addEventListener('pointerleave', () => { mx = -1; hover = null; });
 canvas.addEventListener('wheel', e => { e.preventDefault(); fov = Math.max(30, Math.min(110, fov*Math.exp(e.deltaY*0.001))); }, { passive: false });
+const turnBy = a => { if (!trip) turnTo = (turnTo === null ? yaw : turnTo) + a*RAD; };
+document.getElementById('pl').onclick = () => turnBy(-45); document.getElementById('pr').onclick = () => turnBy(45);
+bgo.addEventListener('pointerdown', e => { hideHint(); bgo.setPointerCapture(e.pointerId); hold = true; if (cur && !trip && !fade) { const n = ahead(cur, turnTo === null ? yaw : turnTo); if (n) go(n, true); else pulse = 1; } });
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) bgo.addEventListener(t, () => { hold = false; });
+function tickWalk(dt) {
+  pulse = Math.max(0, pulse - dt/.9); if (turnTo !== null) { const d = turnTo - yaw; if (Math.abs(d) < .002) { yaw = turnTo; turnTo = null; } else yaw += d*Math.min(1, dt*7); }
+  if (trip || fade || drag) { hover = null; canvas.classList.remove('go'); } else if (mx >= 0) { hover = pick(mx, my); canvas.classList.toggle('go', !!hover); }
+  if (hold && trip && !trip.look && trip.cum[trip.cum.length-1] - trip.s < 1.3) { const n = ahead(trip.r[trip.r.length-1], yaw); if (n && !trip.r.includes(n)) extendTrip(n); }      // кнопку тримають — іти далі без зупинки
+}
 
 // ---------- меню й мапа
 const groupOf = n => TOUR.nodes[n].group;
@@ -526,7 +660,7 @@ function buildStrip() {
     g = groupOf(n);
     const b = document.createElement('button'); b.className = 'th'; b.dataset.n = n; b.title = label(n) + ' · ' + g;
     b.innerHTML = '<img loading="lazy" decoding="async" alt="" src="' + BASE + 'thumb/' + n + '.jpg"><span>' + label(n) + '</span>';
-    b.onclick = () => go(n);
+    b.onclick = () => go(n, false, { look: 1 });
     strip.appendChild(b);
   }
   strip.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); strip.scrollLeft += e.deltaY; } }, { passive: false });
@@ -539,15 +673,15 @@ function buildStrip() {
   const bf = document.getElementById('bfs');
   if (!document.documentElement.requestFullscreen) bf.style.display = 'none';
   bf.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-  document.getElementById('hint').textContent = MOBILE ? 'Swipe to look around · tap a circle to move' : 'Drag to look around · click a circle to move';
-  document.getElementById('fup').onclick = () => { const n = floorTarget(1); if (n) go(n); };
-  document.getElementById('fdn').onclick = () => { const n = floorTarget(-1); if (n) go(n); };
-  setTimeout(hideHint, 7000);
+  document.getElementById('hint').textContent = MOBILE ? 'Tap the floor or a sign to walk · swipe to look' : 'Click the floor or a sign to walk · drag to look around';
+  document.getElementById('fup').onclick = () => { const n = floorTarget(1); if (n) go(n, false, { look: 1 }); };
+  document.getElementById('fdn').onclick = () => { const n = floorTarget(-1); if (n) go(n, false, { look: 1 }); };
+  setTimeout(hideHint, 12000);
 }
 const lvl = n => TOUR.nodes[n].level;
-function floorTarget(dir) {           // найближча точка на сусідньому поверсі (сходи мають перевагу)
-  if (!cur) return null; const L = lvl(cur) + dir, p = TOUR.nodes[cur].pos; let b = null;
-  for (const n of ORDER) if (lvl(n) === L) { const q = TOUR.nodes[n].pos, d = Math.hypot(q[0]-p[0], q[1]-p[1]) + (TOUR.nodes[n].out === TOUR.nodes[cur].out ? 0 : 900); if (!b || d < b.d) b = { n, d }; }
+function floorTarget(dir) {
+  if (!cur) return null; const L = lvl(cur) + dir, R = reach(cur); let b = null;
+  for (const n of ORDER) if (lvl(n) === L && R.D[n] !== undefined && TOUR.nodes[n].out === false && (!b || R.D[n] < b.d)) b = { n, d: R.D[n] };
   return b && b.n;
 }
 function floorsUpdate() {
@@ -570,20 +704,21 @@ function drawMap() {
   mapPts = ns.map(n => ({ n, x: X(TOUR.nodes[n].pos), y: Y(TOUR.nodes[n].pos) }));
   mc.strokeStyle = 'rgba(255,255,255,.3)'; mc.lineWidth = 2;
   for (const p of mapPts) for (const l of TOUR.nodes[p.n].links) { const q = mapPts.find(z => z.n === l); if (q) { mc.beginPath(); mc.moveTo(p.x, p.y); mc.lineTo(q.x, q.y); mc.stroke(); } }
-  for (const p of mapPts) { mc.beginPath(); const tr = TOUR.nodes[p.n].transit; mc.arc(p.x, p.y, p.n === cur ? 8 : tr ? 2.2 : 5, 0, 7); mc.fillStyle = p.n === cur || p.n === hover ? '#fff' : (tr ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.75)'); mc.fill(); }
+  if (trip) { mc.strokeStyle = '#fff'; mc.lineWidth = 4; mc.beginPath(); trip.r.forEach(n => { const q = mapPts.find(z => z.n === n); if (q) mc.lineTo(q.x, q.y); }); mc.stroke(); }
+  for (const p of mapPts) { mc.beginPath(); const tr = TOUR.nodes[p.n].transit; if (tr && p.n !== cur && p.n !== hover) continue; mc.arc(p.x, p.y, p.n === cur ? 8 : 5, 0, 7); mc.fillStyle = p.n === cur || p.n === hover ? '#fff' : (tr ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.75)'); mc.fill(); }
   const c = mapPts.find(p => p.n === cur); if (c) { mc.fillStyle = 'rgba(255,255,255,.25)'; mc.beginPath(); mc.moveTo(c.x, c.y);
     const hf = fov*Math.PI/360; mc.arc(c.x, c.y, 46, yaw - Math.PI/2 - hf, yaw - Math.PI/2 + hf); mc.closePath(); mc.fill(); }
 }
 map.addEventListener('click', e => { const r = map.getBoundingClientRect(), x = (e.clientX - r.left) * 400 / r.width, y = (e.clientY - r.top) * 400 / r.height;
-  let b = null; for (const p of mapPts) { if (TOUR.nodes[p.n].transit) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < 26 && (!b || d < b.d)) b = { n: p.n, d }; }
-  if (b) go(b.n); });
+  let b = null; for (const p of mapPts) { const d = Math.hypot(p.x - x, p.y - y) + (TOUR.nodes[p.n].transit ? 5 : 0); if (d < 26 && (!b || d < b.d)) b = { n: p.n, d }; }
+  if (b) go(b.n, false, TOUR.nodes[b.n].transit ? null : { look: 1 }); });
 
-window.__tour = { step: ms => render(last + ms), go: (n, f) => go(n, f), set: (y, p, f) => { yaw = y*Math.PI/180; pitch = p*Math.PI/180; if (f) fov = f; },
+window.__tour = { step: ms => render(last + ms), go: (n, f, o) => go(n, f, o), set: (y, p, f) => { yaw = y*Math.PI/180; pitch = p*Math.PI/180; if (f) fov = f; },
   vol: (a, b, k) => Promise.all([load(a), load(b)]).then(() => { window.__freeze = [a, b, k]; }), sheet: async (a, b, ks, y, p, f) => { await Promise.all([load(a), load(b)]); if (y != null) { yaw = y*Math.PI/180; pitch = p*Math.PI/180; if (f) fov = f; }
     let o = document.getElementById('sheet'); if (o) o.remove(); o = document.createElement('canvas'); o.id = 'sheet'; const w = 640, h = 360, c = ks.length > 4 ? 3 : 2; o.width = w*c; o.height = h*Math.ceil(ks.length/c); o.style = 'position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:99'; const x = o.getContext('2d');
     ks.forEach((k, i) => { window.__freeze = k < 0 ? null : [a, b, k]; if (k < 0) { const c0 = cur, t0 = trip, s0 = settle; trip = null; settle = 0; cur = k === -1 ? a : b; cam = vpos(cur); ringA = 0; render(last); cur = c0; trip = t0; } else render(last); x.drawImage(canvas, (i%c)*w, Math.floor(i/c)*h, w, h); x.fillStyle = '#ff0'; x.font = '16px sans-serif'; x.fillText(k < 0 ? (k === -1 ? 'pano A' : 'pano B') : 'k ' + k, (i%c)*w + 8, Math.floor(i/c)*h + 20); });
     window.__freeze = null; cam = vpos(cur); document.body.appendChild(o); return ks.length; }, free: () => { window.__freeze = null; }, route: (a, b) => route(a, b),
-  state: () => ({ cur, cam, trip: trip && { r: trip.r, s: trip.s, k: trip.k }, hdW: window.__hdW || 0, cache: [...cache.keys()], mobile: MOBILE, grid: [GW, GH], ms: window.__bench }) };
+  state: () => ({ cur, cam, yaw, busy: !!(fade || opening), trip: trip && { r: trip.r, s: trip.s, k: trip.k, i: trip.i, v: trip.v, slow: trip.slow, cum: trip.cum, rd: trip.r.map(n => cache.has(n) ? (cache.get(n).ready ? 2 : 1) : 0) }, hdW: window.__hdW || 0, cache: [...cache.keys()], mobile: MOBILE, grid: [GW, GH], ms: window.__bench }) };
 
 fetch(BASE + 'tour.json').then(r => r.json()).then(j => {
   TOUR = j; [DW, DH] = j.depthSize; NAMES = Object.keys(j.nodes); ORDER = j.order || NAMES; buildShared(); buildStrip();
