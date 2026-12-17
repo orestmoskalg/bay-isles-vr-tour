@@ -91,7 +91,7 @@
     .th { width: 76px; height: 46px; } .th span { display: none; } #dbar { height: 28px; } #strip { padding-bottom: 8px; }
     #map { width: 120px; height: 120px; }
   }
-</style>
+#tools #brenders{display:flex;align-items:center;height:36px;padding:0 13px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;text-decoration:none;white-space:nowrap} #tools #brenders:hover{background:rgba(255,255,255,.9);color:#111}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -100,7 +100,8 @@
 <div id="toast" class="glass"></div>
 <div id="top"><div class="brand">Bay Isles Residence</div><div id="where"></div></div>
 <div id="tools">
-  <button id="bmap" class="glass" title="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+  <a id="brenders" class="glass" href="renders.html" title="Final update — renders">Renders</a>
+<button id="bmap" class="glass" title="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
   <button id="bfs" class="glass" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 <canvas id="map" class="glass" width="400" height="400"></canvas>
