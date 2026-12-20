@@ -91,7 +91,10 @@
     .th { width: 76px; height: 46px; } .th span { display: none; } #dbar { height: 28px; } #strip { padding-bottom: 8px; }
     #map { width: 120px; height: 120px; }
   }
-#tools #brenders{display:flex;align-items:center;height:36px;padding:0 13px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;text-decoration:none;white-space:nowrap} #tools #brenders:hover{background:rgba(255,255,255,.9);color:#111}</style>
+#tools #brenders{color:#fff;background:rgba(28,24,21,.74);display:flex;align-items:center;height:36px;padding:0 13px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;text-decoration:none;white-space:nowrap} #tools #brenders:hover{background:rgba(255,255,255,.9);color:#111}#elevatorPanel{position:fixed;left:50%;transform:translateX(-50%);top:calc(82px + env(safe-area-inset-top));z-index:11;padding:5px;border-radius:22px;gap:3px;white-space:nowrap;background:rgba(22,20,17,.82)}
+#elevatorPanel:not([hidden]){display:flex}#elevatorPanel button{background:transparent;color:#fff;border:0;border-radius:19px;padding:10px 13px;font:500 13px system-ui;cursor:pointer}#elevatorPanel button:hover,#elevatorPanel button:focus-visible{background:#fffaed;color:#221c13}
+@media(max-width:560px){#elevatorPanel button{padding:10px 9px;font-size:12px}}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -100,11 +103,12 @@
 <div id="toast" class="glass"></div>
 <div id="top"><div class="brand">Bay Isles Residence</div><div id="where"></div></div>
 <div id="tools">
-  <a id="brenders" class="glass" href="renders.html" title="Final update — renders">Renders</a>
+  <a id="brenders" class="glass" href="renders.html?v=201226p1" title="Final update — renders">Renders</a>
 <button id="bmap" class="glass" title="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
   <button id="bfs" class="glass" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 <canvas id="map" class="glass" width="400" height="400"></canvas>
+<nav aria-label="Elevator stops" id="elevatorPanel" class="glass" hidden><button data-to="Entry_Stairs">G · Entry</button><button data-to="Living_s2">2 · Living</button><button data-to="W037">3 · Bedrooms</button></nav>
 <div id="floors" class="glass">
   <button id="fup" title="Upstairs"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
   <span id="flab">1F</span>
@@ -159,6 +163,8 @@ let TOUR, DW, DH, NAMES, ORDER, GW, GH;     // DW×DH — карта глиби�
 const cache = new Map();           // назва → {pos, tex, ready}
 const MAXCACHE = MOBILE ? 8 : 16;
 const BASE = new URLSearchParams(location.search).get('base') || '';
+const dec19 = new Set(["AV", "Bar", "Bar_s1", "Bar_s2", "Bar_s3", "Bath", "Bath_2", "Bed2", "Bed2_2", "Bed2_Bath", "Bed2_Closet", "Bed2_WC", "Bed3", "Bed3_Bath", "Bed3_Door", "Bed3_Hall", "Bed4", "Bed4_Bath", "Bed4_Closet", "Bed4_Door", "Bed4_Hall", "Bed4_HallN", "Bed4_Return", "Bedroom_s1", "Bedroom_s2", "Bedroom_s3", "Bedroom_s4", "Closet", "Closet_2", "Corridor", "Corridor_2", "Corridor_3", "Den", "Den_2", "Den_s1", "Den_s2", "Den_s3", "Den_s4", "Dining", "Dining_2", "Dining_s1", "Dining_s2", "Dining_s3", "Dining_s4", "Dining_s5", "Dining_s6", "Dock", "Elevator", "Entry", "Entry_Stairs", "Entry_s1", "Entry_s2", "Exterior_s1", "Exterior_s2", "Exterior_s3", "Firepit", "G_Aisle", "G_Cross", "G_Landing", "G_Sill", "G_Step", "G_Work", "Gallery", "Garage", "Garage_Door", "Garage_In", "Garage_Rear", "Hall", "Hall_South", "Kitchen", "Kitchen_2", "Kitchen_s1", "Kitchen_s2", "Kitchen_s3", "Kitchen_s4", "Kitchen_s5", "Laundry", "Living", "Living_2", "Living_3", "Living_s1", "Living_s2", "Living_s3", "Living_s4", "Living_s5", "Living_s6", "Living_s7", "Living_s8", "Main_s1", "Main_s2", "Main_s3", "Main_s4", "Main_s5", "Main_s6", "Main_s7", "Office", "Office_2", "Office_3", "Office_Bath", "Office_m", "Office_s1", "Office_s2", "Office_s3", "P1", "P2", "P3", "Pantry", "Pantry_Door", "Passage", "Pool", "PoolBath_Out", "Pool_2", "Pool_Bath", "Pool_Ledge", "Porch", "Powder", "Pri_Lobby", "Primary", "Primary_2", "Primary_3", "Primary_s1", "Primary_s10", "Primary_s2", "Primary_s3", "Primary_s4", "Primary_s5", "Primary_s6", "Primary_s7", "Primary_s8", "Primary_s9", "Spa_Deck", "StairA_s1", "StairA_s2", "StairA_s3", "StairA_s4", "StairA_s5", "StairA_s6", "StairA_s7", "StairA_s8", "StairB_s1", "StairB_s10", "StairB_s11", "StairB_s2", "StairB_s3", "StairB_s4", "StairB_s5", "StairB_s6", "StairB_s7", "StairB_s8", "StairB_s9", "Street", "Suite_Storage", "T_Out1", "Terrace", "Terrace_Bar", "Terrace_E", "Terrace_s1", "Terrace_s2", "Terrace_s3", "Terrace_s4", "Terrace_s5", "Theater", "Theater_2", "Theater_Aisle", "Theater_Door", "Upper_s1", "Upper_s2", "Upper_s3", "Upper_s4", "Upper_s5", "Vest", "Vest_2", "Vest_3", "W001", "W002", "W003", "W004", "W005", "W006", "W007", "W008", "W009", "W010", "W011", "W012", "W013", "W014", "W015", "W016", "W017", "W018", "W019", "W020", "W021", "W022", "W023", "W024", "W025", "W026", "W027", "W028", "W029", "W030", "W031", "W032", "W033", "W034", "W035", "W036", "W037", "W038", "W039", "W040", "W041", "W042", "W043", "W044", "W045", "W046", "W047", "W048", "W049", "W050", "W051", "W052", "W053", "W054", "W055", "W056", "W057", "W058", "W059", "W060", "W061", "W062", "W063", "W064", "W065", "W066", "W067", "W068", "W069", "W070", "W071", "W072", "W073", "W074", "W075", "W076", "W077", "W078", "W079", "W080", "W081", "W082", "W083", "W084", "W085", "W086", "W087", "W088", "W089", "W090", "W091", "W092", "W093", "W094", "W095", "W096", "W097", "W098", "W099", "W100", "W101", "W102", "W103", "WC_E_Turn", "WC_East", "WC_W_Turn", "WC_West", "Water_Rear", "Water_Rear3Q", "Water_SideS", "Y0", "Y1", "Y10", "Y11", "Y12", "Y2", "Y3", "Y4", "Y5", "Y6", "Y7", "Y8", "Y9"]);
+const rev19 = n => dec19.has(n) ? '?v=201226p1' : '';
 let opening = null;               // точка, яку саме відкриваємо — її не викидати з кешу
 let cur = null, from = null, cam = [0,0,0];
 let yaw = 0, pitch = -0.08, fov = 85, hover = null;
@@ -308,8 +314,8 @@ function load(n, lite) {
   const small = MOBILE || !!lite, e = { used: performance.now(), lite: !MOBILE && small, pr: [0, 500000, 0, small ? 300000 : 1000000] };
   const upd = (k) => (got, tot) => { e.pr[k] = got; e.pr[k+1] = tot; progress(n, (e.pr[0] + e.pr[2]) / (e.pr[1] + e.pr[3])); };
   e.p = Promise.all([
-    fetchProg(BASE + 'depth/' + n + '.bin', 500000, upd(0)).then(b => b.arrayBuffer()).then(unpack),
-    fetchProg(BASE + (small ? 'pano_m/' : 'pano/') + n + '.jpg', e.pr[3], upd(2))
+    fetchProg(BASE + 'depth/' + n + '.bin' + rev19(n), 500000, upd(0)).then(b => b.arrayBuffer()).then(unpack),
+    fetchProg(BASE + (small ? 'pano_m/' : 'pano/') + n + '.jpg' + rev19(n), e.pr[3], upd(2))
       .then(slices)
   ]).then(async ([d, bmp]) => {
     const h = d.v; e.box = d.box; if (trip) await nextFrame();
@@ -346,7 +352,7 @@ async function sharpen(n) {
   if (hdAbort) hdAbort.abort(); const ac = hdAbort = new AbortController();
   let bmp;
   try {
-    const b = await fetchProg(BASE + dirOf() + n + '.jpg', MOBILE ? 3500000 : 3000000, () => {}, ac.signal);
+    const b = await fetchProg(BASE + dirOf() + n + '.jpg' + rev19(n), MOBILE ? 3500000 : 3000000, () => {}, ac.signal);
     bmp = await slices(b);
     await new Promise(r => { const c = () => !trip ? r() : setTimeout(c, 60); c(); });
   } catch (_) { return; }       // нема файлу / пішли далі — лишаємо легку
@@ -368,6 +374,7 @@ function preload(n) { const tok = ++preTok, c = vpos(n), R = reach(n); let p = P
 function turn(c, p) { let d = Math.atan2(p[0]-c[0], -(p[2]-c[2])) - yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d); }
 
 // ---------- рух: шлях через усі проміжні точки одним рівним польотом
+const startPitch = n => node(n).pitch == null ? -.06 : node(n).pitch*RAD;
 const isBridge = (a, b) => (TOUR.bridges || []).some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 const dist3 = (a, b) => { const p = vpos(a), q = vpos(b); return Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]); };
 function route(a, b) {                     // найкоротший шлях кроками (без «мостів» крізь стіну)
@@ -383,15 +390,29 @@ const VMAX = 2.0, ACC = 2.8, WALK = 34;       // м/с, м/с², найдовш�
 // повільний інтернет: дрібні проміжні точки, яких ще нема, пропустити — кроки стануть ширші, але політ не чекатиме
 const NET = { b: 0, t: 0 }, rate = () => NET.b > 1.5e6 ? NET.b / NET.t : 0, slowNet = () => { const v = rate(); return !v || v < 4500; };        // байт/мс
 function thin(r) { const v = rate(); if (!v) return r; let L = 0, need = 0; for (let i = 1; i < r.length; i++) { L += dist3(r[i-1], r[i]); if (!cache.has(r[i])) need += MOBILE || slowNet() ? 7e5 : 1.4e6; } if (need / v < L / VMAX * 850) return r;
-  const o = [r[0]]; for (let i = 1; i < r.length - 1; i++) { const gap = dist3(o[o.length-1], r[i+1]); if (!node(r[i]).fine || cache.has(r[i]) || gap > (node(r[i]).out ? 3.6 : 2.4)) o.push(r[i]); } o.push(r[r.length-1]); return o; }
+  const o = [r[0]]; for (let i = 1; i < r.length - 1; i++) { const gap = dist3(o[o.length-1], r[i+1]); if (!node(r[i]).fine || !safeSkips.has([o[o.length-1],r[i+1]].sort().join("|")) || cache.has(r[i]) || gap > (node(r[i]).out ? 3.6 : 2.4)) o.push(r[i]); } o.push(r[r.length-1]); return o; }
 const cumOf = pts => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i-1] + Math.hypot(...pts[i].map((v, k) => v - pts[i-1][k]))); return c; };
 async function feed(T) { while (trip === T) { let j = -1; for (let i = Math.max(1, T.i); i < T.r.length && i <= T.i + WIN; i++) if (!cache.has(T.r[i])) { j = i; break; }
-    if (j < 0) { if (T.i + WIN >= T.r.length - 1 && !hold) return; await new Promise(r => setTimeout(r, 40)); continue; } try { await load(T.r[j], slowNet() && j < T.r.length - 1); } catch (_) { await new Promise(r => setTimeout(r, 400)); } } }
+    if (j < 0) { if (T.i + WIN >= T.r.length - 1 && !hold && T.r.slice(T.i+1).every(n=>cache.get(n)?.ready)) return; await new Promise(r => setTimeout(r, 40)); continue; } try { await load(T.r[j], slowNet() && j < T.r.length - 1); } catch (_) {
+    if (trip!==T) return;
+    if(!T.failures) T.failures={};
+    const count=T.failures[j]=(T.failures[j]||0)+1;
+    if(count>=3){
+      const at=Math.min(T.i+1,T.r.length-1);
+      cur=T.r[cache.get(T.r[at])?.ready && T.k>.5 ? at : T.i];
+      trip=null;hold=false;showFor=null;opening=null;leave=0;settle=0;lastPair=null;
+      msg.classList.add('gone');arrived();
+      toast.textContent='Connection interrupted · Tap to retry';toast.style.opacity=1;
+      setTimeout(()=>{toast.style.opacity=0;},3000);return;
+    }
+    await new Promise(r=>setTimeout(r,400*count));
+  } } }
 // fly — іти за будь-якої відстані; o.look — наприкінці стати обличчям до кімнати (мініатюри, мапа, поверхи)
 async function go(n, fly, o) {
   if (n === cur || trip || fade || opening) return; flights(); if (node(n).stair) n = landing(n); turnTo = null;
+  if (cur && (n === 'Elevator' || cur === 'Elevator')) return jumpTo(n, {look:1});
   const R = cur ? route(cur, n) : null;
-  if (!cur || !R || (R.L > WALK && !fly)) return jumpTo(n, o);
+  if (!cur || !R || R.r.some((x,i)=>i && fadeEdge(R.r[i-1],x)) || (R.L > WALK && !fly)) return jumpTo(n, o || {look:1});
   const r = thin(R.r), pts = r.map(vpos), cum = cumOf(pts);
   opening = n; showFor = r[1];
   try { await load(r[1], slowNet() && r.length > 2); } catch (_) { opening = null; showFor = null; toast.textContent = 'Could not load this view'; toast.style.opacity = 1; return; }
@@ -404,7 +425,7 @@ async function jumpTo(n, o) {                 // далеко або без шл
   opening = n; showFor = n;
   try { let e = await load(n); if (!cache.has(n)) e = await load(n); } catch (e) { opening = null; showFor = null; toast.textContent = 'Could not load this view'; toast.style.opacity = 1; return; }
   progress(n, 1); showFor = null; msg.classList.add('gone');
-  from = cur; cur = n; cam = vpos(n); fade = from ? 1 : 0; opening = null; if (from && o && o.look) { oldYaw = yaw; yaw = node(n).look*RAD; pitch = -.06; } if (!from) arrived();
+  from = cur; cur = n; cam = vpos(n); fade = from ? 1 : 0; opening = null; if (from && o && o.look) { oldYaw = yaw; yaw = node(n).look*RAD; pitch = startPitch(n); } if (!from) arrived();
   else uiUpdate();
 }
 let warm = false;
@@ -419,7 +440,7 @@ function steer(T, dt) {
   if (T.h === undefined) T.h = yaw; const off = wrap(T.h - yaw), dead = (T.st ? 12 : 25)*RAD; T.slow = T.free ? 1 : Math.max(.45, Math.cos(Math.max(0, Math.abs(off) - .5))); if (T.free) return;
   let d = Math.sign(off)*Math.max(0, Math.abs(off) - dead); if (T.look !== null) { const e = Math.min(1, Math.max(0, 1 - left/2.2)); d = d*(1 - e) + wrap(T.look - yaw)*e; }
   const want = Math.max(-1.7, Math.min(1.7, d*2.6)); T.w += (want - T.w)*Math.min(1, dt*7); yaw += T.w*dt;
-  if (T.st || T.look !== null) { const sl = f > .12 && left > .6 ? Math.max(-.4, Math.min(.25, (p[1] - cam[1])/Math.max(f, .3)*.55)) : 0; pitch += (sl - .06 - pitch)*Math.min(1, dt*2); }
+  if (T.st || T.look !== null) { const sl = f > .12 && left > .6 ? Math.max(-.4, Math.min(.25, (p[1] - cam[1])/Math.max(f, .3)*.55)) : 0; pitch += (sl + (T.look !== null && left < 1.8 ? startPitch(T.r[T.r.length-1]) : -.06) - pitch)*Math.min(1, dt*2); }
 }
 function tickTrip(dt) {
   const T = trip, last = T.r.length - 1; let ok = T.i; while (ok < last && cache.get(T.r[ok+1]) && cache.get(T.r[ok+1]).ready) ok++;
@@ -544,20 +565,22 @@ function reach(a) {
 }
 const pathTo = (R, n) => { const r = [n]; while (r[0] !== R.a) { const p = R.P[r[0]]; if (!p) return null; r.unshift(p); } return r; };
 // кола на підлозі: видимі точки довкола, проріджені, щоб не зливались
+const safeSkips = new Set(["Bar|Bar_s2", "Bar|Bar_s3", "Bar_s1|Living_s2", "Bar_s1|Main_s6", "Bar_s2|Bar_s3", "Bath|Primary_s4", "Bath|Primary_s7", "Bed2_Closet|Bedroom_s1", "Bed3_Hall|Bedroom_s1", "Bed4_HallN|Upper_s5", "Bedroom_s1|Corridor_3", "Bedroom_s1|W036", "Closet|Primary_s8", "Closet|Primary_s9", "Closet|W100", "Closet|W101", "Closet_2|Primary_s10", "Closet_2|W102", "Closet_2|W103", "Corridor|Upper_s3", "Corridor|Upper_s5", "Corridor|Vest_3", "Corridor_2|Office_s1", "Corridor_3|Upper_s5", "Den|Den_s1", "Den|Den_s2", "Den|Den_s4", "Den|W072", "Den|W073", "Den|W079", "Den_s1|Den_s4", "Den_s1|W072", "Den_s1|W073", "Den_s2|Den_s3", "Den_s2|Den_s4", "Den_s2|W072", "Den_s2|W073", "Den_s2|W079", "Den_s3|W072", "Den_s3|W079", "Den_s4|Main_s4", "Den_s4|W072", "Den_s4|W073", "Den_s4|W079", "Dining|Dining_s1", "Dining|Dining_s2", "Dining|Dining_s6", "Dining_2|Dining_s5", "Dining_2|W098", "Dining_2|W099", "Dining_s1|Dining_s6", "Dining_s2|Dining_s3", "Dining_s3|Dining_s4", "Dining_s3|Kitchen", "Dining_s3|Kitchen_s3", "Dining_s4|Dining_s5", "Dining_s4|Kitchen", "Dining_s6|Kitchen_s1", "Dock|Exterior_s3", "Entry|Entry_s1", "Entry_Stairs|Entry_s2", "Entry_s1|Porch", "Exterior_s1|Exterior_s2", "Exterior_s1|Street", "Exterior_s2|Garage", "Exterior_s3|Y12", "Firepit|Terrace", "Firepit|Terrace_s3", "Gallery|Living_2", "Gallery|Living_s4", "Gallery|Main_s3", "Gallery|W083", "Gallery|W084", "Garage|P1", "Garage|Y0", "Hall|Main_s1", "Hall|W028", "Hall|W058", "Hall|W059", "Hall_South|Living_s1", "Hall_South|Main_s1", "Hall_South|Main_s2", "Hall_South|W002", "Hall_South|W034", "Kitchen|Kitchen_s3", "Kitchen_2|Kitchen_s2", "Kitchen_2|Kitchen_s5", "Kitchen_s1|Kitchen_s2", "Kitchen_s4|Kitchen_s5", "Living|Living_s1", "Living|Living_s2", "Living|Living_s3", "Living_2|Living_s4", "Living_2|Living_s5", "Living_2|W083", "Living_2|W084", "Living_2|W086", "Living_2|W090", "Living_3|Living_s8", "Living_s1|Living_s3", "Living_s1|Main_s2", "Living_s2|Main_s6", "Living_s2|Passage", "Living_s3|Living_s4", "Living_s3|W075", "Living_s3|W082", "Living_s3|W089", "Living_s4|Main_s3", "Living_s4|W075", "Living_s4|W082", "Living_s4|W083", "Living_s4|W084", "Living_s4|W086", "Living_s4|W089", "Living_s4|W090", "Living_s5|Living_s6", "Living_s5|W084", "Living_s5|W086", "Living_s5|W090", "Living_s6|Living_s7", "Living_s7|Living_s8", "Living_s7|W017", "Living_s7|W096", "Main_s1|Powder", "Main_s1|W002", "Main_s1|W028", "Main_s1|W034", "Main_s1|W058", "Main_s1|W059", "Main_s2|Main_s3", "Main_s2|W075", "Main_s2|W082", "Main_s2|W089", "Main_s3|W075", "Main_s3|W082", "Main_s3|W089", "Main_s4|Main_s5", "Main_s5|Passage", "Main_s6|Passage", "Office|Office_s1", "Office|Office_s2", "P1|P2", "P1|Y0", "P2|P3", "P3|Porch", "Pool|Terrace_s3", "Pool|Terrace_s4", "Pool_2|Terrace_s5", "Powder|W002", "Powder|W034", "Pri_Lobby|Primary_s2", "Pri_Lobby|Primary_s3", "Primary|Primary_2", "Primary|Primary_s5", "Primary_2|Primary_s5", "Primary_3|Primary_s6", "Primary_s2|Primary_s3", "Primary_s4|Primary_s7", "Primary_s5|Primary_s6", "StairA_s3|StairA_s4", "StairB_s1|W058", "StairB_s1|W059", "StairB_s11|W055", "StairB_s11|W056", "T_Out1|Terrace_s1", "T_Out1|Terrace_s2", "T_Out1|W092", "T_Out1|W095", "Terrace|Terrace_s1", "Terrace|Terrace_s3", "Terrace_Bar|Terrace_s2", "Terrace_s1|Terrace_s2", "Terrace_s1|W092", "Terrace_s1|W095", "Terrace_s2|W092", "Terrace_s2|W095", "Terrace_s4|Terrace_s5", "Upper_s1|Vest", "Upper_s1|Vest_2", "Upper_s2|Vest", "Upper_s2|Vest_3", "Upper_s5|W009", "Vest|W055", "Vest|W056", "W028|W058", "W028|W059", "W058|W059", "W072|W073", "W072|W079", "W073|W079", "W075|W082", "W075|W089", "W082|W089", "W083|W084", "W083|W086", "W083|W090", "W084|W086", "W084|W090", "W086|W090", "W096|W097", "W096|W098", "W097|W098", "W097|W099", "W098|W099", "W100|W101", "W100|W102", "W101|W102", "Y0|Y1", "Y1|Y2", "Y10|Y11", "Y10|Y9", "Y11|Y12", "Y2|Y3", "Y3|Y4", "Y4|Y5", "Y5|Y6", "Y6|Y7", "Y7|Y8", "Y8|Y9"]);
+const fadeEdge = (x,y) => [["G_Cross", "G_Landing"], ["G_Aisle", "G_Work"], ["G_Work", "Garage_In"], ["G_Aisle", "Garage_Rear"], ["Bath_2", "WC_W_Turn"], ["Porch", "W024"], ["Porch", "W041"], ["Entry", "Entry_s2"], ["Entry", "StairA_s1"], ["Entry", "W022"], ["Entry_s1", "W022"], ["Entry_s1", "W024"], ["Entry_s2", "Entry"], ["Entry_s2", "W003"], ["W003", "Entry_Stairs"], ["W003", "Entry_s2"], ["W022", "Entry"], ["W022", "Entry_s1"], ["W024", "Entry_s1"], ["W024", "Porch"], ["Theater_2", "Theater"], ["Theater_2", "Theater_Aisle"], ["AV", "Theater_Door"], ["Garage_Door", "Garage"], ["Garage_Door", "Garage_In"], ["G_Sill", "Entry_Stairs"], ["G_Sill", "G_Step"], ["G_Step", "G_Landing"], ["G_Step", "G_Sill"], ["G_Landing", "G_Step"], ["G_Landing", "G_Cross"], ["G_Cross", "G_Aisle"], ["G_Cross", "G_Landing"], ["G_Aisle", "G_Cross"], ["G_Aisle", "G_Work"], ["G_Aisle", "Garage_Rear"], ["G_Work", "G_Aisle"], ["G_Work", "Garage_In"],['W043','Water_Rear3Q'],['PoolBath_Out','Terrace_E'],['Theater','Theater_2'],['Office_m','W046']].some(([a,b])=>(x===a&&y===b)||(x===b&&y===a));
 let SP = { n: null, l: [] };
 function spots() {
   if (!cur || trip || fade) return []; const e = cache.get(cur), ok = !!(e && e.ready); if (SP.n === cur && SP.ok === ok) return SP.l;
   const R = reach(cur), c = vpos(cur), far = node(cur).out ? 15 : 8, q = [], st = !!node(cur).stair;
-  for (const n in R.D) { if (n === cur || node(n).stair) continue; const d = flat(vpos(n), c); if (d > far || R.D[n] > 1.3*d + .7 || Math.abs(node(n).floor - node(cur).floor) > (node(cur).out ? 160 : 45) && !st) continue; const p = vfloor(n); if (seen(p)) q.push({ n, p, d, h: head(c, p), key: !node(n).transit }); }
+  for (const n in R.D) { if (n === cur || node(n).stair) continue; const d = flat(vpos(n), c); if (d > far || R.D[n] > 1.3*d + .7 || Math.abs(node(n).floor - node(cur).floor) > (node(cur).out ? 160 : 45) && !st) continue; const p = vfloor(n); if (d>.85 && seen(p) && seen([p[0],p[1]+.58,p[2]])) q.push({ n, p, d, h: head(c, p), key: !node(n).transit }); }
   q.sort((a, b) => (a.d < 1.5) - (b.d < 1.5) || b.key - a.key || a.d - b.d); const l = [];
   for (const s of q) if (l.every(o => flat(o.p, s.p) > (s.key && o.key ? 1.1 : 1.7) && (Math.abs(wrap(o.h - s.h)) > 13*RAD || Math.abs(o.d - s.d) > 2.4)) && !(s.d < 1.5 && l.some(o => Math.abs(wrap(o.h - s.h)) < 40*RAD))) l.push(s);
-  for (const s of l) { s.r = Math.min(.5, .17 + s.d*.032) * (s.key ? 1.15 : .85); s.vis = true; }
+  for (const s of l) { s.r = Math.min(.39, .135 + s.d*.027) * (s.key ? 1.08 : .88); s.vis = true; }
   SP = { n: cur, ok, l }; return l;
 }
 let ringA = 0, pulse = 0;
 function drawSpots(now) {
   if (ringA <= .01) return; gl.useProgram(P2.p); gl.uniformMatrix4fv(P2.u.mvp, false, MVP); gl.bindVertexArray(disc.vao); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
-  const L = spots().slice(); if (hover && !L.some(s => s.n === hover)) { const p = vfloor(hover); L.push({ n: hover, p, r: Math.min(.5, .17 + flat(p, cam)*.032), key: !node(hover).transit }); }
+  const L = spots().slice(); if (hover && !portals.some(g=>g.fromIds.includes(cur)&&g.to===hover) && seen(vfloor(hover)) && !L.some(s => s.n === hover)) { const p = vfloor(hover); L.push({ n: hover, p, r: Math.min(.5, .17 + flat(p, cam)*.032), key: !node(hover).transit }); }
   for (const s of L) { const on = s.n === hover, w = 1 + (s.key ? .05 : .03)*Math.sin(now/420) + pulse*.35*Math.abs(Math.sin(now/130));
     gl.uniform3fv(P2.u.c, s.p); gl.uniform1f(P2.u.r, s.r*1.25*w*(on ? 1.15 : 1)); gl.uniform1f(P2.u.fill, on ? .55 : s.key ? .22 : .08); gl.uniform4fv(P2.u.col, [1, 1, 1, (on ? 1 : s.key ? .95 : .7)*ringA]); gl.drawArrays(gl.TRIANGLE_FAN, 0, disc.n); }
   gl.disable(gl.BLEND); gl.bindVertexArray(null); gl.enable(gl.DEPTH_TEST);
@@ -572,24 +595,38 @@ function hitAt(d) { const e = cache.get(cur); if (!e || !e.depth) return 4; cons
   const i = Math.floor(((lon/(2*Math.PI) + .5) % 1 + 1) % 1 * DW) % DW, j = Math.min(DH-1, Math.max(0, Math.floor((.5 - lat/Math.PI) * DH))); return 1/(Math.max(e.depth[j*DW+i], 1)*KD); }
 // сходи: будь-який клік по сходинках веде на майданчик, а не на середину маршу
 function landing(n) { const s = flightOf.get(n); if (!s) return n; const me = flightOf.get(cur); if (me && me.f === s.f) return s.i >= me.i ? s.f.hi : s.f.lo; const R = reach(cur); return (R.D[s.f.lo] || 0) <= (R.D[s.f.hi] || 0) ? s.f.hi : s.f.lo; }
+const portals = [{"fromIds":["Entry_Stairs","W003","Entry_s2"],"to":"G_Landing","p":[0.7681999999999999,-1.37,-3.6286],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.77,"h":2.44},{"fromIds":["G_Landing","G_Step"],"to":"Entry_Stairs","p":[0.7681999999999999,-1.37,-3.6286],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.77,"h":2.44},{"fromIds":["W009","Upper_s5","Corridor_3"],"to":"Laundry","p":[-3.613,6.655,-7.7395000000000005],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.405,"h":2.44},{"fromIds":["Laundry"],"to":"W009","p":[-3.613,6.655,-7.7395000000000005],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.405,"h":2.44},{"fromIds":["Bed3_Hall","Bedroom_s1","W036"],"to":"Bed3","p":[-2.551,6.67,-11.681700000000001],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.46,"h":2.44},{"fromIds":["Bed3","Bed3_Door"],"to":"Bed3_Hall","p":[-2.551,6.67,-11.681700000000001],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.46,"h":2.44},{"fromIds":["Bed3","Bed3_Door"],"to":"Bed3_Bath","p":[-2.9701,6.67,-12.7531],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.42,"h":2.44},{"fromIds":["Bed3_Bath"],"to":"Bed3","p":[-2.9701,6.67,-12.7531],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.42,"h":2.44},{"fromIds":["Bed4_HallN","Corridor","W010","Upper_s3"],"to":"Bed4","p":[-0.6319,6.67,-7.129700000000001],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.46,"h":2.44},{"fromIds":["Bed4_Door","Bed4_Hall"],"to":"Bed4_HallN","p":[-0.6319,6.67,-7.129700000000001],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.46,"h":2.44},{"fromIds":["Bedroom_s1","W036","Bed3_Hall"],"to":"Bed2_Closet","p":[-4.9371,6.67,-10.751700000000001],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.46,"h":2.44},{"fromIds":["Bed2_Closet"],"to":"Bedroom_s1","p":[-4.9371,6.67,-10.751700000000001],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.46,"h":2.44},{"fromIds":["Bed2_Bath"],"to":"Bed2_WC","p":[-9.500499999999999,6.67,-10.4557],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.45,"h":2.44},{"fromIds":["Bed2_WC"],"to":"Bed2_Bath","p":[-9.500499999999999,6.67,-10.4557],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.45,"h":2.44},{"fromIds":["WC_W_Turn","WC_W_Turn"],"to":"WC_West","p":[7.140499999999999,6.655,10.1716],"u":[0.9589683135152021,0.28351326895545675],"w":0.38,"h":2.44},{"fromIds":["WC_E_Turn","Bath"],"to":"WC_East","p":[8.1838,6.655,6.6426],"u":[0.9589683135152021,0.28351326895545675],"w":0.38,"h":2.44},{"fromIds":["WC_West"],"to":"WC_W_Turn","p":[7.140499999999999,6.655,10.1716],"u":[0.9589683135152021,0.28351326895545675],"w":0.38,"h":2.44},{"fromIds":["WC_East"],"to":"WC_E_Turn","p":[8.1838,6.655,6.6426],"u":[0.9589683135152021,0.28351326895545675],"w":0.38,"h":2.44},{"fromIds":["Office_s1","W019"],"to":"Office","p":[-7.96,6.67,-4.279],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.46,"h":2.44},{"fromIds":["Office_3","Office_m"],"to":"Office_Bath","p":[-8.7953,6.67,-6.2600999999999996],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.44,"h":2.44},{"fromIds":["Office_Bath"],"to":"Office_3","p":[-8.7953,6.67,-6.2600999999999996],"u":[-0.38848074663136606,-0.9214568408214985],"w":0.44,"h":2.44},{"fromIds":["Pri_Lobby"],"to":"Suite_Storage","p":[1.4442,6.675,3.6907],"u":[0.28351326895545675,-0.9589683135152021],"w":0.41,"h":2.5},{"fromIds":["Suite_Storage"],"to":"Pri_Lobby","p":[1.4442,6.675,3.6907],"u":[0.28351326895545675,-0.9589683135152021],"w":0.41,"h":2.5},{"fromIds":["Bed4_Hall","Bed4_Door"],"to":"Bed4_Bath","p":[0.1514,6.67,-8.360700000000001],"u":[0.9214568408214984,-0.38848074663136617],"w":0.43,"h":2.44},{"fromIds":["Bed4_Bath"],"to":"Bed4_Hall","p":[0.1514,6.67,-8.360700000000001],"u":[0.9214568408214984,-0.38848074663136617],"w":0.43,"h":2.44}];
+function portalHit(n,d) {
+  const c=vpos(n);
+  for(const g of portals) {
+    if(!g.fromIds.includes(n))continue;
+    const a=g.p[0]-c[0], b=g.p[2]-c[2], [u,v]=g.u, den=d[0]*v-d[2]*u;
+    if(Math.abs(den)<.002)continue;
+    const r=(a*v-b*u)/den;
+    if(r<=.04||r>5) continue;
+    const x=(d[0]*r-a)*u+(d[2]*r-b)*v, z=c[1]+d[1]*r-g.p[1];
+    if(Math.abs(x)<g.w+.02 && z>=-.025 && z<g.h && (n!==cur || hitAt(d)>r-.32)) return g.to;
+  }
+  return null;
+}
 function pick(x, y) {
-  if (!cur || trip || fade) return null; const d = rayAt(x, y), c = vpos(cur), R = reach(cur); let best = null; flights();
+  if (!cur || trip || fade) return null; const d = rayAt(x, y), c = vpos(cur), R = reach(cur); let best = null; flights(); const door=portalHit(cur,d); if(door)return door;
   for (const s of spots()) { if (d[1] >= -.01) break; const t = (s.p[1] - c[1]) / d[1], dd = Math.hypot(c[0] + d[0]*t - s.p[0], c[2] + d[2]*t - s.p[2]) / (s.r*1.7); if (t > 0 && dd < 1 && (!best || dd < best.q)) best = { n: s.n, q: dd }; }
   if (best) return best.n;
   const out = node(cur).out, hz = Math.hypot(d[0], d[2]); if (hz < .12) return null;
   let r = hitAt(d); const lim = out ? 15 : 11, floorHit = d[1] < -.05 && Math.abs(c[1] + d[1]*r - node(cur).floor/100) < .5; r = Math.min(r, lim/hz); const p = [c[0] + d[0]*r, c[1] + d[1]*r, c[2] + d[2]*r], rh = r*hz, hd = Math.atan2(d[0], -d[2]);
   for (const n in R.D) { if (n === cur) continue; const f = vfloor(n), dn = flat(f, c), L = R.D[n]; if (L > lim*1.7 || dn > rh + 1.2 || L > 2*dn + 1.6) continue;
     if (node(n).stair ? Math.abs(p[1] - f[1]) > .6 : floorHit ? Math.abs(p[1] - f[1]) > .45 : p[1] < f[1] - .5 || p[1] > f[1] + 4) continue;
-    if (Math.abs(wrap(head(c, f) - hd)) > (dn < 1.6 ? 60 : 40)*RAD) continue; const q = flat(f, p) + .2*Math.max(0, L - 1.3*dn); if (!best || q < best.q) best = { n, q }; }
+    if ((!node(n).stair && !seen(vpos(n)) && !seen(f)) || Math.abs(wrap(head(c, f) - hd)) > (dn < 1.6 ? 42 : 29)*RAD) continue; const q = flat(f, p) + .2*Math.max(0, L - 1.3*dn); if (!best || q < best.q) best = { n, q }; }
   if (!best || best.q > rh - .35 || best.q > (floorHit ? 1.6 : 4.5)) return null; return landing(best.n);
 }
 // крок уперед за поглядом (кнопка); n — звідки, yw — куди дивимось
 function ahead(n, yw) {
   flights(); const c = vpos(n), me = flightOf.get(n);
   if (me) { const { f, i } = me, up = i+1 < f.r.length ? f.r[i+1] : f.hi, dn = i ? f.r[i-1] : f.lo, a = Math.abs(wrap(head(c, vpos(up)) - yw)), b = Math.abs(wrap(head(c, vpos(dn)) - yw)); return a <= b ? f.hi : f.lo; }
-  const R = reach(n), far = node(n).out ? 5.5 : 3.3; let best = null;
-  for (const m in R.D) { if (m === n) continue; const p = vpos(m), d = flat(p, c), a = Math.abs(wrap(head(c, p) - yw)); if (d < .6 || d > far || R.D[m] > 1.3*d + .45 || a > 44*RAD) continue; const q = d*Math.cos(a) - a*1.1; if (!best || q > best.q) best = { n: m, q }; }
-  if (!best) for (const m of node(n).links) { const a = Math.abs(wrap(head(c, vpos(m)) - yw)); if (a < 75*RAD && (!best || a < best.q)) best = { n: m, q: a }; }
+  const R = reach(n), far = node(n).out ? 4.8 : 2.45; let best = null;
+  for (const m in R.D) { if (m === n) continue; const p = vpos(m), d = flat(p, c), a = Math.abs(wrap(head(c, p) - yw)); if (d < .6 || d > far || R.D[m] > 1.3*d + .45 || a > 44*RAD) continue; if(n===cur && !seen(p) && !node(m).stair)continue; const q = Math.min(d,1.9)*Math.cos(a) - a*2.7 - .31*Math.abs(d-1.85); if (!best || q > best.q) best = { n: m, q }; }
+  if (!best) for (const m of node(n).links) { if(isBridge(n,m)) continue; const a = Math.abs(wrap(head(c, vpos(m)) - yw)); if (a < (node(m).stair?70:48)*RAD && (!best || a < best.q)) best = { n: m, q: a }; }
   if (!best) return null; const s = flightOf.get(best.n); return s ? ((R.D[s.f.lo] || 0) <= (R.D[s.f.hi] || 0) ? s.f.hi : s.f.lo) : best.n;
 }
 // ---------- вказівники: сусідні кімнати й сходи
@@ -597,16 +634,44 @@ const signs = document.getElementById('signs'), tip = document.getElementById('t
 const floorName = L => (TOUR.levels.find(l => l.id === L) || { name: '' }).name;
 function buildSigns() {
   flights(); signs.textContent = ''; SG = { n: cur, l: [] }; if (!cur) return; const R = reach(cur), c = vpos(cur), me = flightOf.get(cur), L = [];
-  const spot = (r, min) => { let a = null; for (const n of r) { if (n === cur) continue; const p = vfloor(n), q = [p[0], p[1] + .95, p[2]]; if (seen(q) || seen(p)) a = n; else if (a) break; } return a && flat(vpos(a), c) >= (min || 0) ? a : null; };      // найдальша видима точка шляху
+  const spot = (r, min) => { let a = null; for (const n of r) { if (n === cur) continue; const p = vfloor(n), q = [p[0], p[1] + .95, p[2]]; if (seen(q) && (seen(p) || node(n).stair)) a = n; else if (a) break; } return a && flat(vpos(a), c) >= (min || 0) ? a : null; };      // найдальша видима точка шляху
   for (const f of FLIGHTS) {
     if (me) { if (me.f !== f) continue; const up = f.r.slice(me.i+1).concat(f.hi), dn = f.r.slice(0, me.i).reverse().concat(f.lo); L.push({ to: f.hi, at: up[Math.min(1, up.length-1)], k: 'up' }, { to: f.lo, at: dn[Math.min(1, dn.length-1)], k: 'dn' }); continue; }
-    for (const [from, to, r, k] of [[f.lo, f.hi, f.r, 'up'], [f.hi, f.lo, f.r.slice().reverse(), 'dn']]) { if (!(R.D[from] <= 9) || lvl(from) !== lvl(cur) && R.D[from] > 4) continue; const p = pathTo(R, from); if (!p || p.some(n => node(n).stair)) continue; const a = spot(p.concat(r.slice(0, 3))); if (a) L.push({ to, at: a, k }); }
+    for (const [from, to, r, k] of [[f.lo, f.hi, f.r, 'up'], [f.hi, f.lo, f.r.slice().reverse(), 'dn']]) { if (!(R.D[from] <= 5.6) || lvl(from) !== lvl(cur) && R.D[from] > 4) continue; const p = pathTo(R, from); if (!p || p.some(n => node(n).stair)) continue; const a = spot(p.concat(r.slice(0, 3))); if (a) L.push({ to, at: a, k }); }
   }
   const far = node(cur).out ? 24 : 11, q = [];
-  if (!me) for (const k of ORDER) { if (k === cur || !(R.D[k] <= far) || R.D[k] < .9) continue; const p = pathTo(R, k); if (p.some(n => node(n).stair) || p.slice(1, -1).some(n => !node(n).transit && R.D[n] > .9)) continue; const a = spot(p); if (a) q.push({ to: k, at: a, k: 'rm', d: R.D[k] }); }
+  if (!me) for (const k of ORDER) { if (k === cur || !(R.D[k] <= far) || R.D[k] < .9) continue; const p = pathTo(R, k); if (p.some(n => node(n).stair) || p.slice(1, -1).some(n => !node(n).transit && R.D[n] > .9)) continue; const a = spot(p); if (a && (a===k || R.D[k]-R.D[a]<1.9) && !(cur==='Corridor' && k==='Bed4_Bath')) q.push({ to: k, at: a, k: 'rm', d: R.D[k] }); }
   q.sort((a, b) => a.d - b.d); const used = new Set([label(cur)]); for (const s of q) { if (used.has(label(s.to))) continue; used.add(label(s.to)); L.push(s); if (used.size > 6) break; }
-  for (const s of L) { const el = s.el = document.createElement('button'); el.className = 'sign ' + s.k; el.innerHTML = s.k === 'rm' ? '<span></span>' : CHEV + '<span></span>'; el.querySelector('span').textContent = s.k === 'rm' ? label(s.to) : (s.k === 'up' ? 'Upstairs' : 'Downstairs') + (canvas.clientWidth < 700 ? '' : ' · ' + floorName(lvl(s.to)));
-    el.onclick = () => go(s.to, true); s.p = vfloor(s.at); signs.appendChild(el); s.w = el.offsetWidth; s.h = el.offsetHeight; }
+  if (['Kitchen','Kitchen_2','Kitchen_s1','Kitchen_s2','Kitchen_s3','W078','W076'].includes(cur) && !L.some(s=>s.to==='Pantry')) L.unshift({to:'Pantry',at:'Pantry_Door',k:'rm'});
+  if (cur==='Bed4') {
+    const idx=L.findIndex(s=>s.to==='Bed4_Closet');
+    if(idx>=0)L.splice(idx,1);
+    L.unshift({to:'Bed4_Closet',at:'Bed4_Return',k:'rm'});
+  }
+  if (['W037','Vest_3','Living_s2','W025'].includes(cur)) L.unshift({to:'Elevator',at:'Elevator',k:'rm'});
+  for(const g of portals) {
+    if(!g.fromIds.includes(cur))continue;
+    const q=[g.p[0],g.p[1]+1.2,g.p[2]];
+    if(!seen(q) && !['Entry_Stairs','W009','Pri_Lobby'].includes(cur)) continue;
+    for(let i=L.length-1;i>=0;i--) if(L[i].to===g.to || (g.to==='G_Landing' && groupOf(L[i].to)==='Garage')) L.splice(i,1);
+    L.unshift({to:g.to,at:g.to,k:'rm',anchor:g.p,caption:g.to==='G_Landing'?'Garage':null});
+  }
+  if(cur==='G_Landing'||cur==='G_Bend') L.unshift({to:'Garage_In',at:'G_Cross',k:'rm',caption:'Garage · Tesla'});
+  if(cur==='G_Aisle'||cur==='G_Cross') L.unshift({to:'Entry_Stairs',at:'G_Landing',k:'rm',caption:'Entry'});
+  if(cur==='Garage_In'||cur==='G_Walk') L.unshift({to:'Entry_Stairs',at:'G_Work',k:'rm',caption:'Entry'});
+  if(cur==='Bath'||cur==='Bath_2'||cur==='Primary_s7'){
+    for(const [to,at] of [['WC_West','WC_W_Turn'],['WC_East','WC_E_Turn']]){
+      if(!L.some(x=>x.to===to) && seen(vpos(at)))L.push({to,at,k:'rm'});
+    }
+  }
+  const displayed=new Set();
+  for(let i=0;i<L.length;){
+    const it=L[i],id=it.k+'|'+(it.caption||label(it.to));
+    if(displayed.has(id)){L.splice(i,1);continue;}
+    displayed.add(id);i++;
+  }
+  for (const s of L) { const el = s.el = document.createElement('button'); el.className = 'sign ' + s.k; el.innerHTML = s.k === 'rm' ? '<span></span>' : CHEV + '<span></span>'; el.querySelector('span').textContent = s.k === 'rm' ? (s.caption || label(s.to)) : (s.k === 'up' ? 'Upstairs' : 'Downstairs') + (canvas.clientWidth < 700 ? '' : ' · ' + floorName(lvl(s.to)));
+    el.onclick = () => go(s.to, true, node(s.to).pitch != null ? {look:1} : undefined); s.p = s.anchor || vfloor(s.at); signs.appendChild(el); s.w = el.offsetWidth; s.h = el.offsetHeight; }
   SG.l = L; lastView = '';
 }
 function proj(p) { const M = MVP, w = M[3]*p[0] + M[7]*p[1] + M[11]*p[2] + M[15]; if (w < .1) return null; return [(M[0]*p[0] + M[4]*p[1] + M[8]*p[2] + M[12])/w*.5*canvas.clientWidth + canvas.clientWidth/2, canvas.clientHeight/2 - (M[1]*p[0] + M[5]*p[1] + M[9]*p[2] + M[13])/w*.5*canvas.clientHeight]; }
@@ -614,10 +679,10 @@ function layoutSigns() {
   const hide = trip || fade || !cur; signs.classList.toggle('off', !!hide); if (hide) return; if (SG.n !== cur) buildSigns();
   const k = [yaw.toFixed(4), pitch.toFixed(4), fov.toFixed(2), canvas.clientWidth, canvas.clientHeight, cur, hover].join(); if (k === lastView) return; lastView = k;
   const fl = document.getElementById('floors').getBoundingClientRect(), put = [[fl.left - 4, fl.top - 4, fl.right + 6, fl.bottom + 4]], W = canvas.clientWidth, bot = pad.getBoundingClientRect().top - 8, pr = pad.getBoundingClientRect();
-  for (const s of SG.l) { const a = proj([s.p[0], s.p[1] + .95, s.p[2]]), b = proj(s.p); let ok = a && a[0] > 30 && a[0] < W - 30 && a[1] > 60, side = ''; if (!ok && s.k !== 'rm') { const o = wrap(head(cam, s.p) - yaw), n = put.filter(q => q[4] === (o < 0 ? 'l' : 'r')).length; side = o < 0 ? 'l' : 'r';      // сходи поза кадром — позначка біля краю екрана
-      const x = o < 0 ? (W < 700 ? 14 : 66) : W - s.w - 30, y = canvas.clientHeight*(W < 700 ? .26 : .36) + n*(s.h + 10); put.push([x - 4, y - 4, x + s.w + 24, y + s.h + 4, side]); s.el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; s.el.style.setProperty('--h', '0px'); }
-    if (ok) { const y = Math.min(a[1], bot), x = Math.max(s.w/2 + (y > fl.top - 6 && y - s.h < fl.bottom + 6 ? fl.right + 12 : 8), Math.min(W - s.w/2 - 8, a[0])), r = [x - s.w/2 - 4, y - s.h - 4, x + s.w/2 + 4, y + 4];
-      if (put.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) ok = false; else { put.push(r); s.el.style.transform = `translate(${Math.round(x - s.w/2)}px,${Math.round(y - s.h)}px)`; s.el.style.setProperty('--h', Math.max(0, Math.min(b ? b[1] - y - 4 : 0, canvas.clientHeight)) + 'px'); } }
+  for (const s of SG.l) { const a = proj([s.p[0], s.p[1] + (s.anchor ? 1.31 : .95), s.p[2]]), b = proj(s.p); let ok = a && a[0] > 30 && a[0] < W - 30 && a[1] > 60, side = ''; if (!ok && s.k !== 'rm' && Math.abs(pitch)<.85) { const o = wrap(head(cam, s.p) - yaw), n = put.filter(q => q[4] === (o < 0 ? 'l' : 'r')).length; side = o < 0 ? 'l' : 'r';      // сходи поза кадром — позначка біля краю екрана
+      const x = o < 0 ? (W < 700 ? 18 : 66) : Math.max(12,W - s.w - 36), y = canvas.clientHeight*(W < 700 ? .26 : .36) + n*(s.h + 10); put.push([x - 4, y - 4, x + s.w + 24, y + s.h + 4, side]); s.el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; s.el.style.setProperty('--h', '0px'); }
+    if (ok && a[1] > bot+42 && !s.anchor && s.k==='rm') ok=false; if (ok) { const y = Math.min(a[1], bot), x = Math.max(s.w/2 + (y > fl.top - 6 && y - s.h < fl.bottom + 6 ? fl.right + 12 : 8), Math.min(W - s.w/2 - 8, a[0])), r = [x - s.w/2 - 4, y - s.h - 4, x + s.w/2 + 4, y + 4];
+      if (put.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) ok = false; else { put.push(r); s.el.style.transform = `translate(${Math.round(x - s.w/2)}px,${Math.round(y - s.h)}px)`; s.el.style.setProperty('--h', Math.max(0, Math.min(b ? b[1] - y - 4 : 0, Math.max(0,bot-y-4))) + 'px'); } }
     s.el.classList.toggle('on', !!ok || !!side); s.el.classList.toggle('el', side === 'l'); s.el.classList.toggle('er', side === 'r'); }
   const t = hover && proj(vfloor(hover)); if (t && !SG.l.some(s => s.to === hover && s.el.classList.contains('on'))) { const up = node(hover).floor - node(cur).floor; tip.innerHTML = FOOT + '<span></span>'; tip.lastChild.textContent = Math.abs(up) > 120 ? (up > 0 ? 'Go upstairs' : 'Go downstairs') : label(hover) !== label(cur) ? label(hover) : 'Walk here'; tip.style.transform = `translate(${Math.round(t[0])}px,${Math.round(Math.min(t[1], bot) + 14)}px) translateX(-50%)`; tip.classList.add('on'); } else tip.classList.remove('on');
   bgo.classList.toggle('no', !ahead(cur, yaw));
@@ -628,7 +693,7 @@ canvas.addEventListener('pointerdown', e => { hideHint(); turnTo = null; touches
   if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch0 = Math.hypot(a[0]-b[0], a[1]-b[1]); fov0 = fov; drag = false; moved = 99; return; }
   drag = true; moved = 0; lx = e.clientX; ly = e.clientY; });
 const up = e => { const was = touches.size; touches.delete(e.pointerId); if (was === 2) { drag = false; return; }
-  if (drag && moved < 8 && e.type === 'pointerup' && !trip && !fade) { const n = pick(e.clientX, e.clientY); if (n) go(n, true); else pulse = 1; } drag = false; };      // туди не пройти — кола на мить пульсують
+  if (drag && moved < 8 && e.type === 'pointerup' && !trip && !fade) { const n = pick(e.clientX, e.clientY); if (n) go(n, true, portals.some(g=>g.fromIds.includes(cur)&&g.to===n) ? {look:1} : undefined); else pulse = 1; } drag = false; };      // туди не пройти — кола на мить пульсують
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('pointermove', e => {
   if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
@@ -654,6 +719,9 @@ const groupOf = n => TOUR.nodes[n].group;
 const label = n => TOUR.nodes[n].label, keyOf = n => TOUR.nodes[n].key || n;
 const strip = document.getElementById('strip'), dock = document.getElementById('dock');
 function uiUpdate() {
+  const panel = document.getElementById('elevatorPanel');
+  panel.hidden = cur !== 'Elevator';
+  for (const button of panel.children) button.onclick = () => go(button.dataset.to, false, {look:1});
   const kn = keyOf(cur), i = ORDER.indexOf(kn);
   document.getElementById('where').textContent = label(cur) + ' · ' + groupOf(cur);
   document.getElementById('count').textContent = (i + 1) + ' / ' + ORDER.length;
@@ -668,7 +736,7 @@ function buildStrip() {
     if (g !== null && groupOf(n) !== g) { const sp = document.createElement('div'); sp.className = 'gap'; strip.appendChild(sp); }
     g = groupOf(n);
     const b = document.createElement('button'); b.className = 'th'; b.dataset.n = n; b.title = label(n) + ' · ' + g;
-    b.innerHTML = '<img loading="lazy" decoding="async" alt="" src="' + BASE + 'thumb/' + n + '.jpg"><span>' + label(n) + '</span>';
+    b.innerHTML = '<img loading="lazy" decoding="async" alt="" src="' + BASE + 'thumb/' + n + '.jpg' + rev19(n) + '"><span>' + label(n) + '</span>';
     b.onclick = () => go(n, false, { look: 1 });
     strip.appendChild(b);
   }
@@ -689,6 +757,7 @@ function buildStrip() {
 }
 const lvl = n => TOUR.nodes[n].level;
 function floorTarget(dir) {
+  if (cur === 'Elevator') return dir > 0 ? 'W037' : 'Entry_Stairs';
   if (!cur) return null; const L = lvl(cur) + dir, R = reach(cur); let b = null;
   for (const n of ORDER) if (lvl(n) === L && R.D[n] !== undefined && TOUR.nodes[n].out === false && (!b || R.D[n] < b.d)) b = { n, d: R.D[n] };
   return b && b.n;
@@ -729,11 +798,11 @@ window.__tour = { step: ms => render(last + ms), go: (n, f, o) => go(n, f, o), s
     window.__freeze = null; cam = vpos(cur); document.body.appendChild(o); return ks.length; }, free: () => { window.__freeze = null; }, route: (a, b) => route(a, b),
   state: () => ({ cur, cam, yaw, busy: !!(fade || opening), trip: trip && { r: trip.r, s: trip.s, k: trip.k, i: trip.i, v: trip.v, slow: trip.slow, cum: trip.cum, rd: trip.r.map(n => cache.has(n) ? (cache.get(n).ready ? 2 : 1) : 0) }, hdW: window.__hdW || 0, cache: [...cache.keys()], mobile: MOBILE, grid: [GW, GH], ms: window.__bench }) };
 
-fetch(BASE + 'tour.json').then(r => r.json()).then(j => {
+fetch(BASE + 'tour.json?v=201226p1').then(r => r.json()).then(j => {
   TOUR = j; [DW, DH] = j.depthSize; NAMES = Object.keys(j.nodes); ORDER = j.order || NAMES; buildShared(); buildStrip();
   const start = decodeURIComponent(location.hash.slice(1)) in j.nodes ? decodeURIComponent(location.hash.slice(1)) : j.start;
   const l0 = j.nodes[start].links[0];
-  if (j.nodes[start].look != null) yaw = j.nodes[start].look*Math.PI/180;
+  if (j.nodes[start].look != null) { yaw = j.nodes[start].look*RAD; if (node(start).pitch != null) pitch = startPitch(start); }
   else if (l0 && !location.hash) { const a = vpos(start), b = vpos(l0); yaw = Math.atan2(b[0] - a[0], -(b[2] - a[2])); }
   go(start, false).then(() => requestAnimationFrame(frame));
 }).catch(e => fail('Could not open the tour'));
